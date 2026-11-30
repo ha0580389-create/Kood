@@ -57,3 +57,6 @@ h2{font:800 12px system-ui,sans-serif;text-align:right;color:var(--gold);margin:
 #rb .unit-mark svg{width:46px!important;height:48px!important;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
 #rb .unit-info{gap:3px}
 @media(max-width:410px){.mine-preview{top:calc(96px + env(safe-area-inset-top,0px));padding:8px 10px}.mine-preview-row{font-size:10px}.mine-preview-row b{font-size:10px}#rb .unit-mark{width:40px;height:43px}#rb .unit-mark svg{width:38px!important;height:41px!important}}
+
+/* Enforce native hidden state even when overlay components define display styles. */
+[hidden],#ov[hidden],#st[hidden],.mine-preview[hidden]{display:none!important}
