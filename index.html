@@ -23,6 +23,7 @@
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 20 5v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5l8-3Z" fill="#8b9caf" stroke="#f5d78a" stroke-width="1.3"/><path d="m12 6 4 1.5v3.4c0 2.4-1.7 4.5-4 6-2.3-1.5-4-3.6-4-6V7.5L12 6Z" fill="#dce5ed"/></symbol>
     <symbol id="i-gift" viewBox="0 0 24 24"><path d="M3 10h18v11H3zM2 7h20v4H2zM12 7c-5 0-6-5-3-5 2.2 0 3 2.5 3 5Zm0 0c5 0 6-5 3-5-2.2 0-3 2.5-3 5Z" fill="#7dbb9a" stroke="#d8f2df" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 7v14" stroke="#fff" stroke-width="1.2"/></symbol>
     <symbol id="i-chest" viewBox="0 0 24 24"><path d="M3 9h18v11H3zM2 7h20v4H2z" fill="#95622e" stroke="#f0ce85" stroke-width="1.2"/><path d="M10 11h4v4h-4zM12 11V7" fill="#e1b64e" stroke="#ffe9ab" stroke-width="1"/></symbol>
+    <symbol id="i-mine" viewBox="0 0 24 24"><path d="M3 20h18M5 20V9l7-6 7 6v11" fill="none" stroke="#d6b36a" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 20v-6a4 4 0 0 1 8 0v6" fill="#252f3a" stroke="#e4c477" stroke-width="1.4"/><path d="m12 7 2 3-2 3-2-3 2-3Z" fill="#f2bd35" stroke="#fff0a8" stroke-width=".8"/><path d="m4 8 4-3m8 0 4 3" stroke="#8f9ba6" stroke-width="1.6" stroke-linecap="round"/></symbol>
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21S3 15 3 9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6-9 12-9 12Z" fill="#d86e77" stroke="#ffd0d2" stroke-width="1.2"/></symbol>
     <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#e8c97f" stroke-width="1.7"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="#e8c97f" stroke-width="1.7"/><path d="m14 10 7-7m-4 0h4v4" fill="none" stroke="#fff0ba" stroke-width="1.7" stroke-linecap="round"/></symbol>
     <symbol id="i-land" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z" fill="#5c9270" stroke="#bfe0c9" stroke-width="1.2"/><path d="M9 3v15m6-12v15" stroke="#d8efdf" stroke-width="1.2"/></symbol>
@@ -48,6 +49,11 @@
     <button id="cs" class="p icon-button" type="button" title="المتجر" aria-label="المتجر"><svg><use href="#i-store"/></svg></button>
   </div>
   <div id="msg" class="p" role="status" aria-live="polite">اختر جنديًا لبدء المعركة</div>
+  <div id="minePreview" class="p mine-preview" hidden>
+    <div class="mine-preview-head"><svg><use href="#i-mine"/></svg><strong id="minePreviewTitle">منجم الذهب</strong><button id="minePreviewClose" type="button" aria-label="إغلاق المعاينة">×</button></div>
+    <div class="mine-preview-row"><span id="minePreviewOwner">محايد</span><b id="minePreviewIncome">+45 ذهب عند احتلاله · +8 كل دور</b></div>
+    <small>لاحتلال المنجم: حرّك الفارس إلى داخله</small>
+  </div>
 
   <div id="bot">
     <div id="rb" aria-label="تجنيد الجنود"></div>
