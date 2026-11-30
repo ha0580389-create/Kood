@@ -27,6 +27,19 @@ jobs:
         with:
           python-version: "3.x"
 
+      - name: Keep the Pages workflow outside this extracted commit
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("scripts/extract_uploaded_zip.py")
+          source = path.read_text(encoding="utf-8")
+          old = "            relative = source_path.relative_to(project)\n            target = ROOT / relative"
+          new = "            relative = source_path.relative_to(project)\n            if relative.as_posix() == '.github/workflows/pages.yml':\n                continue\n            target = ROOT / relative"
+          if old not in source:
+              raise SystemExit("Could not locate the extraction copy block")
+          path.write_text(source.replace(old, new, 1), encoding="utf-8")
+          PY
+
       - name: Extract ZIP and apply visual improvements
         run: python scripts/extract_uploaded_zip.py
 
