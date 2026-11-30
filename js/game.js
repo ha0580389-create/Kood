@@ -274,7 +274,7 @@ async function ai(){units.forEach(u=>{if(u.s){u.moved=u.done=false;u.trav=0}});G
 function show(){ui();for(const t of tiles.values())t.ov.visible=false;if(!sel)return;
  const on=(q,r,m)=>{const o=T0(q,r).ov;o.material=m;o.visible=true};
  for(const k of sel.mv.keys())on(...k.split(',').map(Number),mats.mv);sel.tg.forEach(f=>on(f.q,f.r,mats.at));on(sel.u.q,sel.u.r,mats.se)}
-function select(u){$('minePreview').hidden=true;const mv=u.moved?new Map():reach(u);mv.delete(K(u.q,u.r));const t=tg(u,u.q,u.r);
+function select(u){if(!T0(u.q,u.r)?.mine)$('minePreview').hidden=true;const mv=u.moved?new Map():reach(u);mv.delete(K(u.q,u.r));const t=tg(u,u.q,u.r);
  if(u.moved&&!t.length){u.done=true;shade(u);sel=null;show();return}
  sel={u,mv,tg:t};msg(`${u.n} · ${u.hp}/${u.mx} صحة`);show()}
 function click(q,r){if(busy||over||turn)return;const u=unitAt(q,r),tile=T0(q,r);
@@ -282,7 +282,7 @@ function click(q,r){if(busy||over||turn)return;const u=unitAt(q,r),tile=T0(q,r);
   if(f){busy=true;sel=null;show();hit(a,f).then(()=>{busy=false;ui()});return}
   if(sel.mv.has(K(q,r))){busy=true;sel=null;show();go(a,q,r).then(()=>{busy=false;a.moved=true;select(a)});return}}
  if(tile&&tile.mine){showMinePreview(tile);return}
- if(u&&!u.s&&!u.done)select(u);else{sel=null;show()}}
+ if(u&&!u.s&&!u.done){select(u);if(tile&&tile.mine)showMinePreview(tile)}else if(tile&&tile.mine)showMinePreview(tile);else{sel=null;show()}}
 const upc=u=>u.lv<2?14:28,upCoinCost=u=>upc(u)*4,upp=u=>(u.lv<2?85:60)+(SV.perks.smith?15:0),canUp=u=>u&&!u.s&&!u.done&&u.lv<3&&dist(u,castles[0])<=1&&(G[0]>=upc(u)||SV.coins>=upCoinCost(u));
 function ui(){
  $('battleGold').textContent=`${G?G[0]:0}`;$('walletCoins').textContent=Number(SV.coins||0).toLocaleString('en-US');$('landPct').textContent=`${pct(0)}%`;
