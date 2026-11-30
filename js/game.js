@@ -34,7 +34,7 @@ const save=()=>{try{localStorage.setItem('km',JSON.stringify({v:2,coins:SV.coins
 let pg=Math.min(9,SV.cl/10|0);
 const BI=['المروج الخضراء','السهل العظيم','شتاء الحديد','رمال الحصون','الغابة العميقة','الأرض الرمادية','ساحل العواصف','المرتفعات','الوادي الغارق','كينجسمور'],
 TH=[{},{g:0x8aa05a},{g:0xdce7ee,f:0x6f9a8c,m:0x8d99a6},{g:0xcaa862,f:0x8a8f4a,m:0xa08060},{g:0x5f8a4a,f:0x2f5a3a,m:0x6a6e78},{g:0x58555c,f:0x5a3a2a,m:0x3a3a42},{g:0x6f9aa0,f:0x3f6f6a,m:0x7a8a96},{g:0x9a9a8a,f:0x6a7a52,m:0x8a8478},{g:0x4f8a6a,f:0x2a6a4a,m:0x607a80},{g:0x6a9a4f}];
-const LV=Array.from({length:100},(_,i)=>{const b=i/10|0;return{n:`${BI[b]} ${i%10+1}`,R:i<15?6:i<40?7:i<70?8:9,d:i<20?0:i<55?1:2,g:30,e:12+Math.round(i*1.3),c:TH[b],o:i%10==9?'معركة الزعيم':'اهزم القلعة الحمراء'}});
+const LV=Array.from({length:100},(_,i)=>{const b=i/10|0;return{n:`${BI[b]} ${i%10+1}`,R:i<15?8:i<40?9:i<70?10:11,d:i<20?0:i<55?1:2,g:30,e:12+Math.round(i*1.3),c:TH[b],o:i%10==9?'معركة الزعيم':'اهزم القلعة الحمراء'}});
 const SO=[['S',40],['A',55],['K',90]],RECRUIT_COIN_COST={S:40,A:55,K:90};
 function makeTerrainTexture(kind){const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,256,256);let seed=kind==='g'?17:kind==='f'?41:79;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};for(let i=0;i<1500;i++){const x=rand()*256,y=rand()*256,r=.4+rand()*1.7,a=.025+rand()*.10;ctx.fillStyle=rand()>.5?`rgba(30,35,28,${a})`:`rgba(255,255,255,${a})`;ctx.beginPath();ctx.ellipse(x,y,r,r*(.4+rand()),rand()*Math.PI,0,Math.PI*2);ctx.fill()}if(kind!=='m'){for(let i=0;i<75;i++){const x=rand()*256,y=rand()*256;ctx.strokeStyle=`rgba(45,85,42,${.07+rand()*.12})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+2+rand()*4,y-3-rand()*4);ctx.stroke()}}else{for(let i=0;i<65;i++){const x=rand()*256,y=rand()*256;ctx.fillStyle=`rgba(70,75,80,${.035+rand()*.08})`;ctx.beginPath();ctx.arc(x,y,1+rand()*3,0,Math.PI*2);ctx.fill()}}const tex=new THREE.CanvasTexture(canvas);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(1.2,1.2);tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return tex}
 const terrainMaterials={g:new THREE.MeshStandardMaterial({map:makeTerrainTexture('g'),vertexColors:true,roughness:.96}),f:new THREE.MeshStandardMaterial({map:makeTerrainTexture('f'),vertexColors:true,roughness:.98}),m:new THREE.MeshStandardMaterial({map:makeTerrainTexture('m'),vertexColors:true,roughness:.93})};
@@ -52,7 +52,7 @@ function hexG(ty){if(!HX[ty]){
 function buildMap(){mines=[];const by={g:[],f:[],m:[]},cl=new THREE.Color(),mx=new THREE.Matrix4(),tr=[],mt=[];
  for(const t of tiles.values()){by[t.ty].push(t);
   const ov=new THREE.Mesh(OG,mats.se);ov.position.copy(pos(t.q,t.r,H[t.ty]+.03));ov.visible=false;ov.raycast=()=>{};ov.matrixAutoUpdate=false;ov.updateMatrix();world.add(ov);t.ov=ov;
-  if(t.mine){const x=t.cry=new THREE.Mesh(CG,new THREE.MeshStandardMaterial({color:0xffc83d,emissive:0x331a00}));x.position.copy(pos(t.q,t.r,H.g+.35));x.userData={q:t.q,r:t.r};world.add(x);mines.push(t)}
+  if(t.mine)makeMine(t);
   if(t.ty=='f')for(let i=0;i<3;i++)tr.push(pos(t.q,t.r,H.f+.22).add(new THREE.Vector3((i-1)*.35,0,(i%2)*.3-.15)));
   if(t.ty=='m')mt.push(pos(t.q,t.r,H.m+.5))}
  for(const ty in by){const L=by[ty],im=new THREE.InstancedMesh(hexG(ty),terrainMaterials[ty],L.length);im.frustumCulled=false;im.receiveShadow=true;im.castShadow=ty=='m';
@@ -96,17 +96,19 @@ let bk=1;
 function deploy(){let n=0;for(const t of['K','A','S'])for(let i=SV.res[t]||0;i>0&&n<5;i--){if(!spawn(0,t,1))return;n++;const g=units[units.length-1];g.res=1;g.done=g.moved=false;shade(g)}}
 const T0=(q,r)=>tiles.get(K(q,r)),hgt=(q,r)=>H[T0(q,r).ty];
 const unitAt=(q,r)=>units.find(u=>u.q==q&&u.r==r),castleAt=(q,r)=>castles.find(c=>c.q==q&&c.r==r);
-const free=(q,r)=>{const t=T0(q,r);return t&&t.ty!='m'&&!unitAt(q,r)&&!castleAt(q,r)};
+const free=(q,r,u=null)=>{const t=T0(q,r);return t&&t.ty!='m'&&(!t.mine||u&&u.t==='K')&&!unitAt(q,r)&&!castleAt(q,r)};
 const TC=[new THREE.Color(0x2f7fe0),new THREE.Color(0xd9472f)];
 function tint(t){if(!t.im)return;const c=t.base.clone();if(t.own!=null)c.lerp(TC[t.own],.5);t.im.setColorAt(t.ii,c);t.im.instanceColor.needsUpdate=true}
 function pct(s){let n=0,a=0;for(const t of tiles.values())if(t.ty!='m'){a++;if(t.own===s)n++}return Math.round(n/a*100)}
-function claim(s,q,r,k){for(const t of tiles.values())if(t.ty!='m'&&dist(t,{q,r})<=k&&t.own!==s){t.own=s;tint(t);if(t.cry)paint(t)}
+function claim(s,q,r,k,captureMine=false){for(const t of tiles.values()){const onThisMine=captureMine&&t.mine&&t.q===q&&t.r===r;if(t.ty!='m'&&(!t.mine||onThisMine)&&dist(t,{q,r})<=k&&t.own!==s){t.own=s;if(t.mine)t.mineOwner=s;tint(t);if(t.mine)paint(t)}}
  if(!over&&units.length&&pct(s)>=70){over=true;finish(s==0)}}
-const inc=s=>{let m=0,n=0;for(const t of tiles.values())if(t.own===s){n++;if(t.mine)m++}return 3+3*m+(n/6|0)};
+const inc=s=>{let m=0,n=0;for(const t of tiles.values()){if(t.own===s)n++;if(t.mineOwner===s)m++}return 3+8*m+(n/6|0)};
 const dmg=(a,f,v=a.trav||0)=>Math.max(1,a.atk+(a.ch&&v>=2?a.ch:0)-(T0(f.q,f.r).ty=='f'?2:0));
 const foes=s=>[...units.filter(x=>x.s!=s),...castles.filter(c=>c.s!=s)];
 const tg=(u,q,r)=>foes(u.s).filter(f=>dist({q,r},f)<=u.rg);
 const msg=t=>$('msg').textContent=t;
+function showMinePreview(tile){const panel=$('minePreview');if(!panel)return;const owner=tile.mineOwner==null?'محايد':tile.mineOwner===0?'تحت سيطرتك':'تحت سيطرة العدو';$('minePreviewOwner').textContent=owner;$('minePreviewIncome').textContent=tile.mineOwner===0?'+8 ذهب كل دور':tile.mineOwner===1?'+8 ذهب للعدو كل دور':'+45 ذهب عند احتلاله · +8 كل دور';$('minePreviewTitle').textContent='منجم الذهب';panel.hidden=false}
+$('minePreviewClose').onclick=()=>$('minePreview').hidden=true;
 const tw=(ms,f)=>new Promise(res=>{const t0=performance.now();(function s(n){const k=Math.min(1,(n-t0)/ms),ease=k*k*(3-2*k);sh=2;f(ease);k<1?requestAnimationFrame(s):res()})(t0)});
 
 function gen(){for(;;){const t=new Map();
@@ -118,7 +120,26 @@ function gen(){for(;;){const t=new Map();
  while(qu.length){const[a,b]=qu.shift();for(const[x,y]of D){const k=K(a+x,b+y),v=t.get(k);if(v&&v.ty!='m'&&!seen.has(k)){seen.add(k);qu.push([a+x,b+y])}}}
  if(seen.has(K(R-1,2-R)))return t}}
 
-const paint=t=>t.cry.material.color.setHex(t.own==null?0xffc83d:t.own?0xff6a50:0x5fb0ff);
+const paint=t=>{const color=t.mineOwner==null?0xffc83d:t.mineOwner===0?0x5fb0ff:0xff6a50;if(t.cry){t.cry.material.color.setHex(color);t.cry.material.emissive.setHex(t.mineOwner==null?0x4a2b00:0x172b43)}if(t.mineRing){t.mineRing.material.color.setHex(color);t.mineRing.material.emissive.setHex(color)}if(t.mineFlag)t.mineFlag.material.color.setHex(color)};
+function makeMine(t){
+ const group=new THREE.Group(),stone=new THREE.MeshStandardMaterial({color:0x737b80,roughness:.94}),stoneLight=new THREE.MeshStandardMaterial({color:0xaeb5b4,roughness:.9}),wood=new THREE.MeshStandardMaterial({color:0x62452b,roughness:.95}),dark=new THREE.MeshStandardMaterial({color:0x20262b,roughness:1}),gold=new THREE.MeshStandardMaterial({color:0xf2bd35,metalness:.48,roughness:.27,emissive:0x4b2c00}),bannerMat=new THREE.MeshStandardMaterial({color:0xf2bd35,side:THREE.DoubleSide,roughness:.8});
+ const add=(geometry,material,x,y,z,rx=0,ry=0,rz=0)=>{const mesh=new THREE.Mesh(geometry,material);mesh.position.set(x,y,z);mesh.rotation.set(rx,ry,rz);mesh.castShadow=true;mesh.receiveShadow=true;mesh.userData={q:t.q,r:t.r,mine:true};group.add(mesh);return mesh};
+ add(new THREE.CylinderGeometry(.43,.48,.075,24),stone,0,.045,0);
+ const ring=add(new THREE.TorusGeometry(.46,.035,9,28),new THREE.MeshStandardMaterial({color:0xffc83d,emissive:0x5a3700,roughness:.3}),0,.095,0,Math.PI/2);
+ add(new THREE.BoxGeometry(.48,.43,.13),dark,0,.27,.25);
+ add(new THREE.BoxGeometry(.13,.47,.19),stoneLight,-.25,.25,.23);add(new THREE.BoxGeometry(.13,.47,.19),stoneLight,.25,.25,.23);
+ add(new THREE.BoxGeometry(.58,.12,.20),stone,0,.49,.23);
+ add(new THREE.TorusGeometry(.19,.055,10,22,Math.PI),stoneLight,0,.42,.32);
+ add(new THREE.BoxGeometry(.055,.54,.055),wood,-.31,.30,.23);add(new THREE.BoxGeometry(.055,.54,.055),wood,.31,.30,.23);add(new THREE.BoxGeometry(.70,.06,.065),wood,0,.58,.23);
+ add(new THREE.BoxGeometry(.36,.035,.16),wood,0,.12,.40);
+ const crystal=add(new THREE.OctahedronGeometry(.14,1),gold,-.13,.28,-.14);crystal.scale.set(.8,1.35,.8);
+ const crystal2=add(new THREE.OctahedronGeometry(.105,1),gold,.12,.20,-.13);crystal2.scale.set(.85,1.25,.85);
+ add(new THREE.DodecahedronGeometry(.12,0),stone,-.36,.14,-.12).scale.set(1,.7,.8);add(new THREE.DodecahedronGeometry(.13,0),stoneLight,.35,.13,-.08).scale.set(1,.65,.9);
+ add(new THREE.CylinderGeometry(.018,.022,.55,8),wood,.43,.72,-.16);
+ const flag=add(new THREE.PlaneGeometry(.27,.18),bannerMat,.56,.88,-.16,0,0,-.04);flag.geometry=flag.geometry; 
+ group.position.copy(pos(t.q,t.r,H.g));group.scale.setScalar(.92);group.userData={q:t.q,r:t.r,mine:true};group.traverse(o=>{if(o.isMesh){o.userData.q=t.q;o.userData.r=t.r;o.userData.mine=true}});world.add(group);
+ t.mineModel=group;t.mineRing=ring;t.mineFlag=bannerMat;t.cry=crystal;t.mineOwner=null;mines.push(t);paint(t)
+}
 
 function mkBar(y){const g=new THREE.Group(),b=new THREE.Mesh(new THREE.PlaneGeometry(.66,.1),new THREE.MeshBasicMaterial({color:0x111111,depthTest:false})),
  f=new THREE.Mesh(new THREE.PlaneGeometry(.6,.06),new THREE.MeshBasicMaterial({color:0x5be37d,depthTest:false}));
@@ -207,7 +228,7 @@ function mkCastle(s,q,r){const c={isC:true,n:'Keep',s,q,r,hp:24,mx:24,atk:0,rg:0
 
 function reach(u){const d=new Map([[K(u.q,u.r),0]]),qu=[[u.q,u.r]];
  while(qu.length){const[a,b]=qu.shift(),c=d.get(K(a,b));
-  for(const[x,y]of D){const q=a+x,r=b+y;if(!free(q,r))continue;const n=c+(T0(q,r).ty=='f'?2:1);
+  for(const[x,y]of D){const q=a+x,r=b+y;if(!free(q,r,u))continue;const n=c+(T0(q,r).ty=='f'?2:1);
    if(n<=u.mv&&n<(d.get(K(q,r))??99)){d.set(K(q,r),n);qu.push([q,r])}}}return d}
 
 async function go(u,q,r){const a=pos(u.q,u.r,hgt(u.q,u.r)),b=pos(q,r,hgt(q,r));u.trav=dist(u,{q,r});u.q=q;u.r=r;
@@ -215,7 +236,13 @@ async function go(u,q,r){const a=pos(u.q,u.r,hgt(u.q,u.r)),b=pos(q,r,hgt(q,r));u
  if(u.horseRig){u.horseRig.walking=true;u.animMoving=true}else u.animMoving=true;
  await tw(470,k=>{u.o.position.lerpVectors(a,b,k);u.o.position.y+=Math.sin(k*Math.PI)*.20});
  if(u.horseRig)u.horseRig.walking=false;u.animMoving=false;
- const had=T0(q,r).mine&&T0(q,r).own!==u.s;claim(u.s,q,r,1);if(had&&!over)msg('تم الاستيلاء على منجم');ui()}
+ const tile=T0(q,r);
+ if(tile.mine&&u.t==='K'){
+  const previous=tile.mineOwner??null;
+  if(previous!==u.s){claim(u.s,q,r,1,true);const reward=previous===null?45:60;G[u.s]+=reward;msg(`احتل الفارس منجم الذهب! +${reward} ذهب · +8 كل دور`)}
+  else{claim(u.s,q,r,1,false);msg('المنجم تحت سيطرتك · +8 ذهب كل دور')}
+ }else{claim(u.s,q,r,1,false);if(tile.mine)msg('هذا المنجم يحتاج فارسًا لاحتلاله')}
+ if(tile.mine)showMinePreview(tile);ui()}
 function flash(f){sh=3;const set=h=>f.o.children.forEach(e=>e.material&&e.material.emissive.setHex(h));set(0xffffff);setTimeout(()=>f.isC?set(0):shade(f),150)}
 async function kill(x){await tw(300,k=>x.o.scale.setScalar(Math.max(.01,1-k)));world.remove(x.o);
  if(x.isC){over=true;finish(x.s==1)}else{units.splice(units.indexOf(x),1);if(x.res){SV.res[x.t]=Math.max(0,(SV.res[x.t]||0)-1);save()}const deadMaterials=new Set();x.o.traverse(e=>{if(e.geometry)e.geometry.dispose();const ms=Array.isArray(e.material)?e.material:[e.material];for(const m of ms)if(m)deadMaterials.add(m)});deadMaterials.forEach(m=>m.dispose())}}
@@ -247,13 +274,14 @@ async function ai(){units.forEach(u=>{if(u.s){u.moved=u.done=false;u.trav=0}});G
 function show(){ui();for(const t of tiles.values())t.ov.visible=false;if(!sel)return;
  const on=(q,r,m)=>{const o=T0(q,r).ov;o.material=m;o.visible=true};
  for(const k of sel.mv.keys())on(...k.split(',').map(Number),mats.mv);sel.tg.forEach(f=>on(f.q,f.r,mats.at));on(sel.u.q,sel.u.r,mats.se)}
-function select(u){const mv=u.moved?new Map():reach(u);mv.delete(K(u.q,u.r));const t=tg(u,u.q,u.r);
+function select(u){$('minePreview').hidden=true;const mv=u.moved?new Map():reach(u);mv.delete(K(u.q,u.r));const t=tg(u,u.q,u.r);
  if(u.moved&&!t.length){u.done=true;shade(u);sel=null;show();return}
  sel={u,mv,tg:t};msg(`${u.n} · ${u.hp}/${u.mx} صحة`);show()}
-function click(q,r){if(busy||over||turn)return;const u=unitAt(q,r);
+function click(q,r){if(busy||over||turn)return;const u=unitAt(q,r),tile=T0(q,r);
  if(sel){const f=sel.tg.find(x=>x.q==q&&x.r==r),a=sel.u;
   if(f){busy=true;sel=null;show();hit(a,f).then(()=>{busy=false;ui()});return}
   if(sel.mv.has(K(q,r))){busy=true;sel=null;show();go(a,q,r).then(()=>{busy=false;a.moved=true;select(a)});return}}
+ if(tile&&tile.mine){showMinePreview(tile);return}
  if(u&&!u.s&&!u.done)select(u);else{sel=null;show()}}
 const upc=u=>u.lv<2?14:28,upCoinCost=u=>upc(u)*4,upp=u=>(u.lv<2?85:60)+(SV.perks.smith?15:0),canUp=u=>u&&!u.s&&!u.done&&u.lv<3&&dist(u,castles[0])<=1&&(G[0]>=upc(u)||SV.coins>=upCoinCost(u));
 function ui(){
@@ -270,9 +298,9 @@ function newGame(){if(world){scene.remove(world);const sharedMaterials=new Set([
  buildMap();mkCastle(0,1-R,R-2);mkCastle(1,R-1,2-R);buildVillage();rad=14.2+(R-5)*3.2;cam();claim(0,castles[0].q,castles[0].r,2);claim(1,castles[1].q,castles[1].r,2);deploy();if(SV.perks.guard&&spawn(0,'S',1)){const g=units[units.length-1];g.done=g.moved=false;shade(g);G[0]+=10}msg(`${LV[lvl].n} · ${LV[lvl].o}`);ui()}
 
 const RECRUIT_ICONS={
- S:'<svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M8 31 27 8l5-3-2 7-19 22z" fill="#dce5ee" stroke="#f6d889" stroke-width="1.5"/><path d="m9 29 5 4M7 32l5 3M24 12l5 4" stroke="#d7a84c" stroke-width="3" stroke-linecap="round"/><path d="m26 8 5-3-2 7-4-4Z" fill="#f5d782"/></svg>',
- A:'<svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M10 5Q31 18 10 35" stroke="#d7a84c" stroke-width="3" stroke-linecap="round"/><path d="M10 5 10 35M8 20h22m-5-5 5 5-5 5" stroke="#e8edf3" stroke-width="1.8" stroke-linecap="round"/><path d="M29 17 34 20l-5 3" fill="#f4d47f"/></svg>',
- K:'<svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M8 31 11 14l8-8 10 3 4 9-5 13H8Z" fill="#8998a9" stroke="#f5d37c" stroke-width="1.5"/><path d="m12 15 8-5 8 4-2 7H13z" fill="#dce4eb"/><path d="m18 8 2-6 5 6M20 19l-2 8 7-3 2-7" fill="#b94735" stroke="#f4d47f" stroke-width="1.2"/><path d="M8 31h24" stroke="#f5d37c" stroke-width="2"/></svg>'
+ S:'<svg viewBox="0 0 64 64" role="img" aria-label="جندي مبارز"><defs><linearGradient id="sArmor" x2="0" y2="1"><stop stop-color="#f7fafc"/><stop offset="1" stop-color="#718399"/></linearGradient></defs><path d="M15 56 19 43 12 38 18 29 27 25 37 25 47 30 53 41 45 45 48 56Z" fill="url(#sArmor)" stroke="#e5c779" stroke-width="2"/><path d="m21 31 11-7 12 7-3 12H24Z" fill="#b6c4d2" stroke="#eff2f5" stroke-width="2"/><path d="M23 23 25 11 32 5 41 11 42 23 36 29 27 27Z" fill="#dce5ed" stroke="#f2d27b" stroke-width="2"/><path d="m25 15 7-9 9 9M28 20h8" fill="none" stroke="#b58a43" stroke-width="3"/><path d="m47 36 11-17 3 2-9 21M45 42l8 3" stroke="#f4d27e" stroke-width="3" stroke-linecap="round"/><path d="M25 42 18 56m20-14 8 14" stroke="#536476" stroke-width="5" stroke-linecap="round"/></svg>',
+ A:'<svg viewBox="0 0 64 64" role="img" aria-label="رامي سهام"><defs><linearGradient id="aCloak" x2="0" y2="1"><stop stop-color="#75a58a"/><stop offset="1" stop-color="#284d45"/></linearGradient></defs><path d="M14 56 18 39 25 28 40 28 49 42 47 57Z" fill="url(#aCloak)" stroke="#d8c17d" stroke-width="2"/><path d="M21 25Q17 10 31 7Q45 9 42 25L37 31H26Z" fill="#385b55" stroke="#e6d29a" stroke-width="2"/><path d="M25 22 31 13 39 22 36 29H27Z" fill="#e2d4b8"/><path d="M49 8Q62 31 49 55" stroke="#d8aa59" stroke-width="3" fill="none"/><path d="M49 8 49 55M18 37 50 31m-6-4 6 4-6 4" stroke="#f1e4c4" stroke-width="1.8"/><path d="m50 31 8-2-4 5Z" fill="#f0c66c"/><path d="M25 43 18 57m16-13 7 13" stroke="#d3b77b" stroke-width="4" stroke-linecap="round"/></svg>',
+ K:'<svg viewBox="0 0 64 64" role="img" aria-label="فارس على حصان"><defs><linearGradient id="horseCoat" x2="0" y2="1"><stop stop-color="#c99a5c"/><stop offset="1" stop-color="#684329"/></linearGradient><linearGradient id="knightArmor" x2="0" y2="1"><stop stop-color="#f8fbff"/><stop offset="1" stop-color="#71849a"/></linearGradient></defs><path d="M5 43 11 33 25 31 33 35 42 31 51 35 57 45 52 50 42 47 37 57 33 57 31 46 20 47 16 58 12 58 13 45Z" fill="url(#horseCoat)" stroke="#f1d29a" stroke-width="1.8"/><path d="m42 32 4-13 8-4 4 5-4 10-7 7Z" fill="#9d7046" stroke="#f1d29a" stroke-width="1.5"/><path d="m51 16 3-8 4 7m-9 9 7 1" stroke="#3b2a1e" stroke-width="2" fill="none"/><path d="M21 30 24 17 32 10 41 16 40 29 34 34Z" fill="url(#knightArmor)" stroke="#e9d18c" stroke-width="1.8"/><path d="m25 17 7-9 9 9m-12 5h8" fill="#d9e3eb" stroke="#a77d42" stroke-width="2"/><path d="m28 32 8 1 4 11-12 0Z" fill="#bf3f34" stroke="#f2d38a" stroke-width="1.5"/><path d="m41 15 18-12 2 2-15 17" stroke="#e9d18c" stroke-width="2.4"/><path d="m54 3 6-1-2 6" fill="#fff0c1"/></svg>'
 };
 for(const k of['S','A','K']){const b=document.createElement('button');b.dataset.t=k;b.className='recruit-btn';b.title=`${T[k].n} · ${T[k].cost} ذهب معركة أو ${RECRUIT_COIN_COST[k]} عملة متجر`;b.setAttribute('aria-label',b.title);b.innerHTML=`<span class="unit-mark">${RECRUIT_ICONS[k]}</span><span class="unit-info"><span class="unit-cost">${icon('gold')}${T[k].cost}</span><span class="unit-wallet-cost">${icon('coin')}${RECRUIT_COIN_COST[k]}</span><span class="unit-stat">${icon('heart')}${T[k].hp}${icon('target')}${T[k].atk}</span></span>`;
  b.onclick=()=>{if(busy||over||turn)return;if(spawn(0,k)){msg(lastRecruitPayment==='coins'?'تم التجنيد باستخدام عملات المتجر':'تم التجنيد باستخدام ذهب المعركة');ui()}else msg('لا توجد مساحة أو رصيد كافٍ للتجنيد')};$('rb').appendChild(b)}
@@ -319,7 +347,7 @@ const fit=()=>{const w=Math.max(1,document.body.clientWidth),h=Math.max(1,docume
 if(window.ResizeObserver)new ResizeObserver(fit).observe(document.body);else window.addEventListener('resize',fit,{passive:true});fit();cam(true);
 newGame();
 (function loop(){requestAnimationFrame(loop);if(document.hidden)return;const t=performance.now()/1000;cam();
- for(const v of mines){v.cry.rotation.y=t;v.cry.position.y=hgt(v.q,v.r)+.35+Math.sin(t*1.7+v.q)*.035}
+ for(const v of mines){v.cry.rotation.y=t*.55;v.cry.position.y=.28+Math.sin(t*1.7+v.q)*.025;if(v.mineFlag)v.mineFlag.opacity=1}
  for(const x of units){
   x.bar.quaternion.copy(camera.quaternion);
   if(!x.animMoving)x.o.position.y=hgt(x.q,x.r)+Math.sin(t*2.1+(x.animPhase||0))*.012;
