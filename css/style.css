@@ -38,3 +38,10 @@ h2{font:800 12px system-ui,sans-serif;text-align:right;color:var(--gold);margin:
 
 /* Smooth touch input and premium map rendering */
 #c{image-rendering:auto;touch-action:none;will-change:transform}button{-webkit-tap-highlight-color:transparent}.p{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+
+/* Wallet / battle economy and refined SVG recruit controls */
+.hud-number{display:flex;flex-direction:column;align-items:flex-start;gap:0;line-height:1.02}.hud-number small{font:600 8px/1.1 system-ui,sans-serif;color:rgba(230,238,246,.68);margin-top:3px}.hud-stat{gap:6px}.hud-stat svg{width:21px;height:21px}
+#rb .unit-mark{width:42px;height:42px}.unit-mark svg{width:40px!important;height:40px!important;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+#rb .unit-info{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.unit-cost,.unit-wallet-cost{display:flex;align-items:center;gap:3px;font:900 12px Georgia,serif;white-space:nowrap}.unit-cost svg,.unit-wallet-cost svg{width:14px;height:14px}.unit-wallet-cost{color:#91e0b6;font-size:11px}.unit-wallet-cost svg{width:13px;height:13px}
+#rb button:not(:disabled){border-color:rgba(232,190,102,.5)}#exchange button{border-color:rgba(231,183,86,.32)}
+@media(max-width:410px){.hud-number small{font-size:7px}.hud-stat{gap:3px}#rb .unit-mark{width:34px;height:38px}.unit-mark svg{width:34px!important;height:36px!important}.unit-cost,.unit-wallet-cost{font-size:10px}.unit-cost svg,.unit-wallet-cost svg{width:12px;height:12px}}
