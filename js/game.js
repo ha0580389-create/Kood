@@ -138,7 +138,7 @@ function makeMine(t){
  add(new THREE.CylinderGeometry(.018,.022,.55,8),wood,.43,.72,-.16);
  const flag=add(new THREE.PlaneGeometry(.27,.18),bannerMat,.56,.88,-.16,0,0,-.04);flag.geometry=flag.geometry; 
  group.position.copy(pos(t.q,t.r,H.g));group.scale.setScalar(.92);group.userData={q:t.q,r:t.r,mine:true};group.traverse(o=>{if(o.isMesh){o.userData.q=t.q;o.userData.r=t.r;o.userData.mine=true}});world.add(group);
- t.mineModel=group;t.mineRing=ring;t.mineFlag=bannerMat;t.cry=crystal;t.mineOwner=null;mines.push(t);paint(t)
+ t.mineModel=group;t.mineRing=ring;t.mineFlag=flag;t.cry=crystal;t.mineOwner=null;mines.push(t);paint(t)
 }
 
 function mkBar(y){const g=new THREE.Group(),b=new THREE.Mesh(new THREE.PlaneGeometry(.66,.1),new THREE.MeshBasicMaterial({color:0x111111,depthTest:false})),
