@@ -222,6 +222,8 @@ npm run check
             if not source_path.is_file():
                 continue
             relative = source_path.relative_to(project)
+            if relative.as_posix() == '.github/workflows/pages.yml':
+                continue
             target = ROOT / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source_path, target)

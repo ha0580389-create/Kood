@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101722">
+  <meta name="description" content="كينجسمور — لعبة استراتيجية ثلاثية الأبعاد على خريطة سداسية.">
+  <title>كينجسمور — غزو الممالك</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/kingsmoor.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#e5b84e" stroke="#fff0b0" stroke-width="1.2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#9b6b1b" stroke-width="1"/><path d="M14.8 8.5c-.7-.7-1.7-1-2.8-1-1.7 0-2.8.8-2.8 2s.9 1.7 2.8 2c1.7.3 2.8.8 2.8 2s-1.1 2-2.8 2c-1.2 0-2.3-.4-3-1.2M12 6.5v11" fill="none" stroke="#754d16" stroke-width="1.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-gold" viewBox="0 0 24 24"><path d="m12 2 8 7-8 13L4 9z" fill="#d6a846" stroke="#ffe6a1" stroke-width="1.1"/><path d="m12 2 1.5 8L20 9M4 9l9.5 1L12 22" fill="none" stroke="#fff0bd" stroke-width="1"/></symbol>
+    <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9h16l-1.4-5H5.4L4 9Z" fill="#d6a846" stroke="#ffe7a4" stroke-width="1.2"/><path d="M5.5 9v11h13V9M9 20v-6h6v6" fill="none" stroke="#e7c77e" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 9c0 2 3 2 4 0 1 2 4 2 4 0 1 2 4 2 4 0 1 2 4 2 4 0" fill="none" stroke="#ffe8ae" stroke-width="1.2"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="m3 7 5 4 4-7 4 7 5-4-2 12H5L3 7Z" fill="#e3b64f" stroke="#ffedac" stroke-width="1.3" stroke-linejoin="round"/><path d="M6 21h12" stroke="#e3b64f" stroke-width="1.5" stroke-linecap="round"/><circle cx="3" cy="6" r="1.5" fill="#fff0b0"/><circle cx="12" cy="3" r="1.5" fill="#fff0b0"/><circle cx="21" cy="6" r="1.5" fill="#fff0b0"/></symbol>
+    <symbol id="i-hammer" viewBox="0 0 24 24"><path d="m14 4 6 6-3 3-6-6M13 5l-3-3-7 7 3 3M9 10 3 17l4 4 7-7" fill="none" stroke="#e9c777" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-turn" viewBox="0 0 24 24"><path d="M5 7h12l-3-3m3 3-3 3M19 17H7l3 3m-3-3 3-3" fill="none" stroke="#4a2b0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sword" viewBox="0 0 24 24"><path d="m17 3 4 4-11 11-4 1 1-4L18 4Z" fill="#dce5ed" stroke="#fff0bb" stroke-width="1.2"/><path d="m5 17 3 3M3 21l3-3" stroke="#d9aa4e" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-bow" viewBox="0 0 24 24"><path d="M6 2Q21 12 6 22M6 2v20M4 12h16m-4-3 4 3-4 3" fill="none" stroke="#e7c16e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-horse" viewBox="0 0 24 24"><path d="M4 18c1-5 3-8 8-8l3-5 4 2-1 5c2 1 3 3 2 6h-3l-1-3h-5l-2 4H6l1-5-3 4Z" fill="#b68a56" stroke="#f0d79d" stroke-width="1.2" stroke-linejoin="round"/><path d="m15 5 1-3 3 2M8 17l-1 5m8-5 1 5" stroke="#f0d79d" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 20 5v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5l8-3Z" fill="#8b9caf" stroke="#f5d78a" stroke-width="1.3"/><path d="m12 6 4 1.5v3.4c0 2.4-1.7 4.5-4 6-2.3-1.5-4-3.6-4-6V7.5L12 6Z" fill="#dce5ed"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><path d="M3 10h18v11H3zM2 7h20v4H2zM12 7c-5 0-6-5-3-5 2.2 0 3 2.5 3 5Zm0 0c5 0 6-5 3-5-2.2 0-3 2.5-3 5Z" fill="#7dbb9a" stroke="#d8f2df" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 7v14" stroke="#fff" stroke-width="1.2"/></symbol>
+    <symbol id="i-chest" viewBox="0 0 24 24"><path d="M3 9h18v11H3zM2 7h20v4H2z" fill="#95622e" stroke="#f0ce85" stroke-width="1.2"/><path d="M10 11h4v4h-4zM12 11V7" fill="#e1b64e" stroke="#ffe9ab" stroke-width="1"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21S3 15 3 9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6-9 12-9 12Z" fill="#d86e77" stroke="#ffd0d2" stroke-width="1.2"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#e8c97f" stroke-width="1.7"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="#e8c97f" stroke-width="1.7"/><path d="m14 10 7-7m-4 0h4v4" fill="none" stroke="#fff0ba" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-land" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z" fill="#5c9270" stroke="#bfe0c9" stroke-width="1.2"/><path d="M9 3v15m6-12v15" stroke="#d8efdf" stroke-width="1.2"/></symbol>
+  </svg>
+
+  <canvas id="c" aria-label="ساحة معركة كينجسمور ثلاثية الأبعاد"></canvas>
+  <div id="bootError" class="boot-error" role="alert" hidden>
+    <div class="boot-error__crest">K</div>
+    <h1>تعذر تشغيل اللعبة</h1>
+    <p id="bootErrorText">تعذر تحميل محرك الرسوم. تحقق من الإنترنت ثم أعد التشغيل.</p>
+    <button type="button" onclick="location.reload()">إعادة المحاولة</button>
+  </div>
+
+  <div id="top">
+    <div id="brand" class="p"><strong>كينجسمور</strong><small>غزو الممالك</small></div>
+    <div id="gold" class="p" aria-live="polite">
+      <span class="hud-stat" title="ذهب المعركة"><svg><use href="#i-gold"/></svg><b id="battleGold">30</b></span>
+      <span class="hud-divider"></span>
+      <span class="hud-stat wallet-stat" title="رصيد العملات"><svg><use href="#i-coin"/></svg><b id="walletCoins">0</b></span>
+      <span class="hud-divider"></span>
+      <span class="hud-stat" title="نسبة السيطرة"><svg><use href="#i-land"/></svg><b id="landPct">0%</b></span>
+    </div>
+    <button id="cs" class="p icon-button" type="button" title="المتجر" aria-label="المتجر"><svg><use href="#i-store"/></svg></button>
+  </div>
+  <div id="msg" class="p" role="status" aria-live="polite">اختر جنديًا لبدء المعركة</div>
+
+  <div id="bot">
+    <div id="rb" aria-label="تجنيد الجنود"></div>
+    <button id="up" type="button" disabled title="تطوير الجندي"><svg><use href="#i-hammer"/></svg><span>تطوير</span></button>
+    <button id="et" type="button"><svg><use href="#i-turn"/></svg><span>نهاية الدور</span></button>
+  </div>
+
+  <div id="ov" class="p">
+    <div class="crest"><svg><use href="#i-crown"/></svg></div>
+    <div class="kicker">مملكة تنتظر ملكها</div>
+    <h1 id="ot">كينجسمور</h1>
+    <p id="op">اجمع الذهب، سيطر على المناجم، واهزم قلعة الخصم.</p>
+    <div id="coins"></div>
+    <div id="lv"></div>
+    <div class="row"><button id="ob" type="button"><svg><use href="#i-store"/></svg><span>المتجر الملكي</span></button></div>
+  </div>
+
+  <div id="st" class="p" hidden>
+    <div class="crest"><svg><use href="#i-chest"/></svg></div>
+    <div class="kicker">الخزانة الملكية</div>
+    <h1>المتجر</h1>
+    <div id="sc"></div>
+    <h2><svg><use href="#i-gift"/></svg><span>هدية اليوم</span></h2>
+    <div id="daily"></div>
+    <h2><svg><use href="#i-chest"/></svg><span>حزم العملات</span></h2>
+    <div id="packs"></div>
+    <h2><svg><use href="#i-sword"/></svg><span>قاعة التجنيد</span></h2>
+    <div id="sold"></div>
+    <h2><svg><use href="#i-crown"/></svg><span>العضوية الملكية</span></h2>
+    <div id="vip"></div>
+    <h2><svg><use href="#i-shield"/></svg><span>الترقيات الدائمة</span></h2>
+    <div id="perks"></div>
+    <p id="sn">الحزم تجريبية ولا تخصم أموالًا حقيقية.</p>
+    <button id="sb" type="button"><span>العودة للمعركة</span></button>
+  </div>
+
+  <script src="js/loader.js"></script>
+</body>
+</html>

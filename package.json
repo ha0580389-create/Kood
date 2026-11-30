@@ -1,0 +1,9 @@
+{
+  "name": "kingsmoor-strategy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A mobile-friendly 3D hex-grid kingdom strategy game.",
+  "scripts": {
+    "check": "node --check js/game.js"
+  }
+}
