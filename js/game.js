@@ -305,7 +305,7 @@ const RECRUIT_ICONS={
 for(const k of['S','A','K']){const b=document.createElement('button');b.dataset.t=k;b.className='recruit-btn';b.title=`${T[k].n} · ${T[k].cost} ذهب معركة أو ${RECRUIT_COIN_COST[k]} عملة متجر`;b.setAttribute('aria-label',b.title);b.innerHTML=`<span class="unit-mark">${RECRUIT_ICONS[k]}</span><span class="unit-info"><span class="unit-cost">${icon('gold')}${T[k].cost}</span><span class="unit-wallet-cost">${icon('coin')}${RECRUIT_COIN_COST[k]}</span><span class="unit-stat">${icon('heart')}${T[k].hp}${icon('target')}${T[k].atk}</span></span>`;
  b.onclick=()=>{if(busy||over||turn)return;if(spawn(0,k)){msg(lastRecruitPayment==='coins'?'تم التجنيد باستخدام عملات المتجر':'تم التجنيد باستخدام ذهب المعركة');ui()}else msg('لا توجد مساحة أو رصيد كافٍ للتجنيد')};$('rb').appendChild(b)}
 $('et').onclick=async()=>{if(busy||over||turn)return;sel=null;show();turn=1;busy=true;ui();await ai()};
-$('ob').onclick=()=>{bk=1;$('ov').hidden=true;$('st').hidden=false;store()};$('cs').onclick=()=>{if($('st').hidden){bk=0;$('st').hidden=false;store()}};$('sb').onclick=()=>{$('st').hidden=true;if(bk){$('ov').hidden=false;menu()}else{$('st').hidden=true}};
+$('ob').onclick=()=>{bk=1;$('ov').hidden=true;$('st').hidden=false;store()};$('cs').onclick=()=>{if($('st').hidden){bk=!$('ov').hidden?1:0;$('st').hidden=false;store()}};$('sb').onclick=()=>{$('st').hidden=true;if(bk){$('ov').hidden=false;menu()}else{$('ov').hidden=true}};
 function menu(){const el=$('lv');el.innerHTML='';$('coins').innerHTML=`${icon('coin')}<b>${SV.coins.toLocaleString('en-US')}</b>${SV.perks.vip?icon('crown'):''}`;
  LV.slice(pg*10,pg*10+10).forEach((L,j)=>{const i=pg*10+j,b=document.createElement('button'),w=i<SV.cl;b.disabled=i>SV.cl;b.className=w?'on':'';
   b.innerHTML=`<span><strong>${String(i+1).padStart(2,'0')} · ${L.n}</strong><small>${L.o}</small></span><b>${w?'مفتوح':['سهل','متوسط','صعب'][L.d]}</b>`;
@@ -346,6 +346,8 @@ cv.addEventListener('wheel',e=>{e.preventDefault();rad=Math.min(36,Math.max(8,ra
 const fit=()=>{const w=Math.max(1,document.body.clientWidth),h=Math.max(1,document.body.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};
 if(window.ResizeObserver)new ResizeObserver(fit).observe(document.body);else window.addEventListener('resize',fit,{passive:true});fit();cam(true);
 newGame();
+// Always start at the level-selection screen; the royal shop is opened only by an explicit tap.
+bk=1;$('st').hidden=true;$('ov').hidden=false;menu();
 (function loop(){requestAnimationFrame(loop);if(document.hidden)return;const t=performance.now()/1000;cam();
  for(const v of mines){v.cry.rotation.y=t*.55;v.cry.position.y=.28+Math.sin(t*1.7+v.q)*.025;if(v.mineFlag)v.mineFlag.opacity=1}
  for(const x of units){
