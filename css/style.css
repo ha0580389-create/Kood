@@ -449,3 +449,8 @@ button{border-color:rgba(217,190,133,.34)}
  #bot #rb .unit-mark svg{width:28px!important;height:28px!important}
  #bot #up,#bot #et{min-height:38px}
 }
+
+/* Bright, readable battlefield finish */
+:root{--bg:#a4d178}
+body{background:linear-gradient(180deg,#a8d77c 0%,#c2e18e 54%,#e0d1a2 100%)}
+#c{filter:saturate(1.13) brightness(1.035)}

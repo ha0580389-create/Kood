@@ -12,19 +12,19 @@ const D=[[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]],K=(q,r)=>q+','+r;
 const dist=(a,b)=>(Math.abs(a.q-b.q)+Math.abs(a.r-b.r)+Math.abs(a.q+a.r-b.q-b.r))/2;
 const pos=(q,r,y=0)=>new THREE.Vector3(1.732*(q+r/2),y,1.5*r);
 const T={S:{n:'المبارز',cost:10,hp:10,atk:5,mv:2,rg:1,ch:2},A:{n:'رامي السهام',cost:12,hp:6,atk:4,mv:2,rg:2,ch:0},K:{n:'الفارس',cost:18,hp:14,atk:6,mv:3,rg:1,ch:3}};
-const H={g:.3,f:.3,m:.62},C={g:0x659b43,f:0x426b35,m:0x999184};
-const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.5,220);
+const H={g:.3,f:.3,m:.62},C={g:0x9ed36c,f:0x7eaf5b,m:0xc0b9a9};
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,1,.5,320);
 let renderer;
 try { renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'}); }
 catch(error) { const panel=$('bootError'), text=$('bootErrorText'); if(text) text.textContent='هذا الجهاز لم يتمكن من تشغيل الرسوم ثلاثية الأبعاد. جرّب متصفحًا أحدث.'; if(panel) panel.hidden=false; throw error; }
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.45));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.45));
 renderer.setSize(window.innerWidth,window.innerHeight,false);
-scene.add(new THREE.HemisphereLight(0xe9eadc,0x514b3c,.72));
-scene.add(new THREE.AmbientLight(0x77775f,.22));
-const fillLight=new THREE.DirectionalLight(0xc9d8ed,.24);fillLight.position.set(-7,8,-5);scene.add(fillLight);
-const sun=new THREE.DirectionalLight(0xfff0d7,1.1);sun.position.set(6,12,5);sun.castShadow=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x77745b,1.08));
+scene.add(new THREE.AmbientLight(0xffffff,.40));
+const fillLight=new THREE.DirectionalLight(0xe4f2ff,.36);fillLight.position.set(-7,8,-5);scene.add(fillLight);
+const sun=new THREE.DirectionalLight(0xfff5df,1.34);sun.position.set(6,12,5);sun.castShadow=true;
 sun.shadow.radius=3;sun.shadow.bias=-0.0002;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-15,right:15,top:15,bottom:-15});scene.add(sun);
-const setBg=()=>{const c=new THREE.Color(getComputedStyle(document.body).getPropertyValue('--bg').trim());scene.background=c;scene.fog=new THREE.Fog(c,60,120)};
+const setBg=()=>{const c=new THREE.Color(getComputedStyle(document.body).getPropertyValue('--bg').trim());scene.background=c;scene.fog=new THREE.Fog(c,95,190)};
 setBg();const colorScheme=matchMedia('(prefers-color-scheme: dark)');if(colorScheme.addEventListener)colorScheme.addEventListener('change',setBg);else if(colorScheme.addListener)colorScheme.addListener(setBg);
 const mk3=(o)=>new THREE.MeshBasicMaterial(Object.assign({transparent:true,opacity:.5,depthWrite:false},o));
 const mats={mv:mk3({color:0x35c8ff}),at:mk3({color:0xff3b30,opacity:.7}),se:mk3({color:0xffffff,opacity:.55})};
@@ -36,18 +36,18 @@ const save=()=>{try{localStorage.setItem('km',JSON.stringify({v:2,coins:SV.coins
 let pg=Math.min(9,SV.cl/10|0);
 const BI=['المروج الخضراء','السهل العظيم','شتاء الحديد','رمال الحصون','الغابة العميقة','الأرض الرمادية','ساحل العواصف','المرتفعات','الوادي الغارق','كينجسمور'],
 TH=[{},{g:0x8aa05a},{g:0xdce7ee,f:0x6f9a8c,m:0x8d99a6},{g:0xcaa862,f:0x8a8f4a,m:0xa08060},{g:0x5f8a4a,f:0x2f5a3a,m:0x6a6e78},{g:0x58555c,f:0x5a3a2a,m:0x3a3a42},{g:0x6f9aa0,f:0x3f6f6a,m:0x7a8a96},{g:0x9a9a8a,f:0x6a7a52,m:0x8a8478},{g:0x4f8a6a,f:0x2a6a4a,m:0x607a80},{g:0x6a9a4f}];
-const LV=Array.from({length:100},(_,i)=>{const b=i/10|0;return{n:`${BI[b]} ${i%10+1}`,R:i<15?11:i<40?12:i<70?13:14,d:i<20?0:i<55?1:2,g:30,e:12+Math.round(i*1.3),c:TH[b],o:i%10==9?'معركة الزعيم':'اهزم القلعة الحمراء'}});
+const LV=Array.from({length:100},(_,i)=>{const b=i/10|0;return{n:`${BI[b]} ${i%10+1}`,R:i<15?13:i<40?14:i<70?15:16,d:i<20?0:i<55?1:2,g:30,e:12+Math.round(i*1.3),c:TH[b],o:i%10==9?'معركة الزعيم':'اهزم القلعة الحمراء'}});
 const SO=[['S',40],['A',55],['K',90]],RECRUIT_COIN_COST={S:40,A:55,K:90};
 function makeTerrainTexture(kind){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=512;
  const ctx=canvas.getContext('2d');
- const base=kind==='g'?'#76ad4d':kind==='f'?'#527f3b':'#c9c4b8';
+ const base=kind==='g'?'#91c85c':kind==='f'?'#6b9c4b':'#d0c9bb';
  ctx.fillStyle=base;ctx.fillRect(0,0,512,512);
  let seed=kind==='g'?1717:kind==='f'?4141:7979;
  const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
- const palette=kind==='g'?['#5f963c','#72a947','#82b653','#4d8436','#91bd5c','#679d40']:
-   kind==='f'?['#426f32','#56843b','#679447','#365f2d','#7ca34f']:
-   ['#a29d91','#b8b2a5','#8c887f','#d3cfc3','#77766f'];
+ const palette=kind==='g'?['#78ad49','#8fc75a','#a2d66b','#679c3b','#b1df78','#80b94c']:
+   kind==='f'?['#5d9140','#72a94b','#8abc58','#4d7e35','#9bc86b']:
+   ['#aaa497','#c4bcad','#a09a8e','#ded8ca','#8e8b80'];
  for(let i=0;i<2600;i++){
   const x=rand()*512,y=rand()*512,r=.8+rand()*5.5;
   ctx.globalAlpha=.08+rand()*.13;ctx.fillStyle=palette[(rand()*palette.length)|0];
@@ -102,7 +102,7 @@ function hexG(ty){if(!HX[ty]){
 function makeMountainGeometry(){
  const positions=[],colors=[];let seed=82463;
  const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
- const palette=[0x59646a,0x707b7d,0x87908d,0xa4a79e,0xb7b8ad,0x756e62,0x99978c];
+ const palette=[0x707d80,0x879492,0x9da9a3,0xb8b9ae,0xc9c8bb,0x898477,0xb0aea2];
  const light=new THREE.Vector3(-.45,.86,.28).normalize();
  const tri=(a,b,c,altitude,ox=0,oz=0)=>{
   let A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),C=new THREE.Vector3(...c);
@@ -165,9 +165,9 @@ function buildMap(){mines=[];const by={g:[],f:[],m:[]},cl=new THREE.Color(),mx=n
  for(const ty in by){const L=by[ty],im=new THREE.InstancedMesh(hexG(ty),terrainMaterials[ty],L.length);im.frustumCulled=false;im.receiveShadow=true;im.castShadow=ty=='m';
   L.forEach((t,i)=>{mx.makeTranslation(...pos(t.q,t.r).toArray());im.setMatrixAt(i,mx);t.base=cl.setHex(C[ty]).offsetHSL(0,0,(Math.random()-.5)*.05).clone();t.im=im;t.ii=i;im.setColorAt(i,t.base)});im.userData.tl=L;world.add(im)}
  const inst=(g,m,P,y)=>{if(!P.length)return;const im=new THREE.InstancedMesh(g,m,P.length);im.frustumCulled=false;im.castShadow=true;im.raycast=()=>{};P.forEach((p,i)=>{mx.makeTranslation(p.x,p.y+(y||0),p.z);im.setMatrixAt(i,mx)});world.add(im)};
- inst(new THREE.CylinderGeometry(.065,.095,.48,9),new THREE.MeshStandardMaterial({color:0x60452d,roughness:1}),tr,-.08);inst(new THREE.IcosahedronGeometry(.31,1),new THREE.MeshStandardMaterial({color:0x315f32,roughness:1}),tr,.30);inst(new THREE.IcosahedronGeometry(.255,1),new THREE.MeshStandardMaterial({color:0x477d39,roughness:1}),tr,.53);inst(new THREE.IcosahedronGeometry(.19,1),new THREE.MeshStandardMaterial({color:0x6b9845,roughness:1}),tr,.72);const rockMaterial=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.98,metalness:0});
- inst(makeMountainGeometry(),rockMaterial,mt);
- const isl=new THREE.Mesh(new THREE.CylinderGeometry(1.732*R+1.4,1.732*R+1.7,.5,6),new THREE.MeshStandardMaterial({color:0x638b42,roughness:1}));isl.rotation.y=Math.PI/6;isl.position.y=-.2;isl.receiveShadow=true;isl.matrixAutoUpdate=false;isl.updateMatrix();world.add(isl)}
+ inst(new THREE.CylinderGeometry(.065,.095,.48,9),new THREE.MeshStandardMaterial({color:0x765438,roughness:1}),tr,-.08);inst(new THREE.IcosahedronGeometry(.31,1),new THREE.MeshStandardMaterial({color:0x477c3e,roughness:1}),tr,.30);inst(new THREE.IcosahedronGeometry(.255,1),new THREE.MeshStandardMaterial({color:0x68a54a,roughness:1}),tr,.53);inst(new THREE.IcosahedronGeometry(.19,1),new THREE.MeshStandardMaterial({color:0x8abe58,roughness:1}),tr,.72);const rockMaterial=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.98,metalness:0});
+ const mountainGeometry=makeMountainGeometry();mountainGeometry.scale(1.14,1.60,1.14);inst(mountainGeometry,rockMaterial,mt);
+ const isl=new THREE.Mesh(new THREE.CylinderGeometry(1.732*R+1.4,1.732*R+1.7,.5,6),new THREE.MeshStandardMaterial({color:0x82ad4d,roughness:1}));isl.rotation.y=Math.PI/6;isl.position.y=-.2;isl.receiveShadow=true;isl.matrixAutoUpdate=false;isl.updateMatrix();world.add(isl)}
 function merge(parts,o,u){const by=new Map();for(const[g,m,x]of parts){const c=g.clone().applyMatrix4(x);g.dispose();if(!by.has(m))by.set(m,[]);by.get(m).push(c)}
  for(const[m,gs]of by){const P=[],N=[],I=[];let off=0;for(const g of gs){P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);const ix=g.index.array;for(let i=0;i<ix.length;i++)I.push(ix[i]+off);off+=g.attributes.position.count;g.dispose()}
   const B=new THREE.BufferGeometry();B.setAttribute('position',new THREE.Float32BufferAttribute(P,3));B.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));B.setIndex(I);const e=new THREE.Mesh(B,m);e.castShadow=true;e.userData.u=u;o.add(e)}sh=3}
@@ -385,6 +385,7 @@ function mkUnit(s,t,q,r){
  const st=new THREE.MeshStandardMaterial({color:0xc1cbd1,metalness:.48,roughness:.31}),wd=new THREE.MeshStandardMaterial({color:0x76502f,roughness:.88}),hs=new THREE.MeshStandardMaterial({color:s?0x75452f:0xb99569,roughness:.78});
  add(new THREE.CylinderGeometry(.42,.42,.06,20),m,.03);MODELS[t]({add,m,sk,st,wd,hs,dk,gd});
  merge(parts,visual,u);if(t==='K')u.horseRig=makeHorseRig(visual,s);
+ addUnitTouchControls(u,visual);
  u.visualRoot=visual;u.modelParts=[];u.ownedMaterials=[];o.add(visual);
  u.animPhase=Math.random()*6.28;u.bar=mkBar(t==='K'?2.05:1.55);o.add(u.bar);setBar(u);
  o.position.copy(pos(q,r,hgt(q,r)));world.add(o);shade(u);
@@ -407,8 +408,8 @@ function fitImportedModel(root,targetHeight,offsetY=0,offsetZ=0){
 function addImportedPart(unit,gltf,targetHeight,parent,kind,offsetY=0,offsetZ=0){
  const root=window.KM_SkeletonUtils.clone(gltf.scene);fitImportedModel(root,targetHeight,offsetY,offsetZ);
  root.traverse(e=>{
-  if(!e.isMesh)return;e.castShadow=true;e.receiveShadow=true;
-  if(e.material){const cloneOne=m=>{const c=m.clone();c.userData.keep=true;unit.ownedMaterials.push(c);return c};e.material=Array.isArray(e.material)?e.material.map(cloneOne):cloneOne(e.material)}
+  if(!e.isMesh)return;e.castShadow=true;e.receiveShadow=true;e.userData.u=unit;
+  if(e.material){const cloneOne=m=>{const c=m.clone();c.userData.keep=true;if(kind==='cavalry'&&unit.s===PLAYER_SIDE&&c.color){const v=c.color;if(v.r>.65&&v.r>v.g*1.38&&v.g<.65&&v.r>v.b*1.5)c.color.setHex(TEAM_COLORS[PLAYER_SIDE])}unit.ownedMaterials.push(c);return c};e.material=Array.isArray(e.material)?e.material.map(cloneOne):cloneOne(e.material)}
  });
  parent.add(root);const part={root,kind,mixer:null,clips:gltf.animations||[],current:null};
  if(part.clips.length)part.mixer=new THREE.AnimationMixer(root);
@@ -425,6 +426,19 @@ function playPart(part,type){
  if(part.current)part.current.fadeOut(.12);part.current=next;
 }
 function unitAnimation(unit,type){if(!unit||!unit.modelParts)return;for(const p of unit.modelParts)playPart(p,p.kind==='horse'&&type==='attack'?'idle':type)}
+function addUnitTouchControls(unit,visual){
+ const hitPad=new THREE.Mesh(
+  new THREE.CylinderGeometry(.58,.58,.15,24),
+  new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,colorWrite:false})
+ );
+ hitPad.position.y=.075;hitPad.userData.u=unit;visual.add(hitPad);
+ const ring=new THREE.Mesh(
+  new THREE.TorusGeometry(.52,.035,8,32),
+  new THREE.MeshBasicMaterial({color:0xffdf83,transparent:true,opacity:.98,depthWrite:false,depthTest:false})
+ );
+ ring.rotation.x=Math.PI/2;ring.position.y=.16;ring.visible=!!(sel&&sel.u===unit);ring.renderOrder=20;ring.userData.u=unit;visual.add(ring);
+ unit.touchTarget=hitPad;unit.selectRing=ring;
+}
 function disposeFallback(root){
  if(!root)return;root.traverse(e=>{
   if(e.geometry&&!e.geometry.userData.keep)e.geometry.dispose();
@@ -478,20 +492,18 @@ async function loadCompressedModel(url){
 
 function applyRealUnitVisual(unit){
  if(!REAL_ASSETS.ready||!unit||!unit.o)return false;
- const needed=unit.t==='A'?['archer']:unit.t==='K'?['knight','horse']:['knight'];
+ const needed=unit.t==='A'?['archer']:unit.t==='K'?['cavalry']:['knight'];
  if(needed.some(k=>!REAL_ASSETS.models[k]))return false;
  if(unit.visualRoot){unit.o.remove(unit.visualRoot);disposeFallback(unit.visualRoot)}
  unit.modelParts=[];unit.ownedMaterials=[];
  const visual=new THREE.Group(),base=new THREE.Mesh(new THREE.CylinderGeometry(.40,.40,.065,32),new THREE.MeshStandardMaterial({color:0x17212a,roughness:.8}));
- base.position.y=.032;visual.add(base);
+ base.position.y=.032;base.userData.u=unit;visual.add(base);
  const rim=new THREE.Mesh(new THREE.TorusGeometry(.365,.024,8,36),new THREE.MeshStandardMaterial({color:TEAM_COLORS[unit.s],roughness:.52,metalness:.08}));
- rim.rotation.x=Math.PI/2;rim.position.y=.07;visual.add(rim);
+ rim.rotation.x=Math.PI/2;rim.position.y=.07;rim.userData.u=unit;visual.add(rim);
  if(unit.t==='S')addImportedPart(unit,REAL_ASSETS.models.knight,1.24,visual,'knight');
  else if(unit.t==='A')addImportedPart(unit,REAL_ASSETS.models.archer,1.28,visual,'archer');
- else{
-  addImportedPart(unit,REAL_ASSETS.models.horse,.88,visual,'horse');
-  addImportedPart(unit,REAL_ASSETS.models.knight,.76,visual,'knight',.50,-.035);
- }
+ else addImportedPart(unit,REAL_ASSETS.models.cavalry,1.42,visual,'cavalry');
+ addUnitTouchControls(unit,visual);
  unit.o.add(visual);unit.visualRoot=visual;unit.usesRealModels=true;unit.horseRig=null;
  unitAnimation(unit,'idle');shade(unit);return true
 }
@@ -500,7 +512,7 @@ async function preloadRealModels(){
  const assets=[
   ['knight','assets/models/KnightCharacter.glb',false],
   ['archer','assets/models/Archer.glb',false],
-  ['horse','assets/models/Horse.glb',false],
+  ['cavalry','assets/models/CavalryLight.glb.gz',true],
   ['castle','assets/models/RoyalFortress.glb.gz',true],
   ['village','assets/models/DesertVillage.glb.gz',true]
  ];
@@ -566,7 +578,13 @@ async function hit(a,f){const p=a.o.position.clone(),d=pos(f.q,f.r).sub(pos(a.q,
  a.done=a.moved=true;unitAnimation(a,'idle');shade(a)}
 
 let lastRecruitPayment='gold';
-function spawn(s,t,fr){const c=castles[s],o=castles[1-s],f=D.map(([x,y])=>({q:c.q+x,r:c.r+y})).filter(p=>free(p.q,p.r)).sort((a,b)=>dist(a,o)-dist(b,o))[0];
+function spawn(s,t,fr){
+ const c=castles[s],o=castles[1-s];let f=null;
+ for(const radius of [2,3,4]){
+  const candidates=[...tiles.values()].filter(p=>dist(p,c)===radius&&p.ty==='g'&&!p.mine&&free(p.q,p.r));
+  candidates.sort((a,b)=>dist(a,o)-dist(b,o));
+  if(candidates.length){f=candidates[0];break}
+ }
  if(!f||units.filter(u=>u.s==s).length>=(R+6))return false;
  if(!fr){if(G[s]>=T[t].cost){G[s]-=T[t].cost;lastRecruitPayment='gold'}else if(s===0&&(SV.res[t]||0)>0){SV.res[t]--;lastRecruitPayment='reserve';save()}else if(s===0&&SV.coins>=RECRUIT_COIN_COST[t]){SV.coins-=RECRUIT_COIN_COST[t];lastRecruitPayment='coins';save()}else return false}
  units.push(mkUnit(s,t,f.q,f.r));return true}
@@ -584,7 +602,7 @@ async function ai(){units.forEach(u=>{if(u.s){u.moved=u.done=false;u.trav=0}});G
  for(const u of units.filter(x=>x.s).sort((a,b)=>dist(a,castles[0])-dist(b,castles[0]))){if(over)return;if(units.includes(u)&&!u.done)await act(u)}
  if(over)return;units.forEach(u=>{if(!u.s){u.moved=u.done=false;u.trav=0;shade(u)}});G[0]+=inc(0);turn=0;busy=false;msg('دورك الآن');ui()}
 
-function show(){ui();for(const t of tiles.values())t.ov.visible=false;if(!sel)return;
+function show(){ui();for(const t of tiles.values())t.ov.visible=false;for(const u of units)if(u.selectRing)u.selectRing.visible=!!sel&&sel.u===u;if(!sel)return;
  const on=(q,r,m)=>{const o=T0(q,r).ov;o.material=m;o.visible=true};
  for(const k of sel.mv.keys())on(...k.split(',').map(Number),mats.mv);sel.tg.forEach(f=>on(f.q,f.r,mats.at));on(sel.u.q,sel.u.r,mats.se)}
 function select(u){if(!T0(u.q,u.r)?.mine)$('minePreview').hidden=true;const mv=u.moved?new Map():reach(u);mv.delete(K(u.q,u.r));const t=tg(u,u.q,u.r);
@@ -668,7 +686,7 @@ $('up').onclick=()=>{const u=sel&&sel.u;if(busy||over||turn||!canUp(u))return;co
  else msg(`فشلت الترقية · خُصم ${paid==='gold'?c+' ذهب معركة':walletCost+' عملة متجر'}`);
  u.done=u.moved=true;shade(u);sel=null;show()};
 
-let th=-.55,ph=.95,rad=20;const cam=(snap=false)=>{const target=new THREE.Vector3(rad*Math.sin(ph)*Math.sin(th),rad*Math.cos(ph),rad*Math.sin(ph)*Math.cos(th));if(snap||camera.position.lengthSq()<.001)camera.position.copy(target);else camera.position.lerp(target,.16);camera.lookAt(0,0,0)};
+let th=-.55,ph=.78,rad=20;const cam=(snap=false)=>{const target=new THREE.Vector3(rad*Math.sin(ph)*Math.sin(th),rad*Math.cos(ph),rad*Math.sin(ph)*Math.cos(th));if(snap||camera.position.lengthSq()<.001)camera.position.copy(target);else camera.position.lerp(target,.16);camera.lookAt(0,0,0)};
 const cv=$('c'),ptr=new Map(),ray=new THREE.Raycaster();let moved=0,pd=0;
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();msg('توقفت الرسوم مؤقتًا… جارٍ استعادتها')});
 cv.addEventListener('webglcontextrestored',()=>{msg('عادت ساحة المعركة للعمل')});
