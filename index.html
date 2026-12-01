@@ -151,13 +151,40 @@
     <button id="et" type="button"><svg><use href="#i-turn"/></svg><span>نهاية الدور</span></button>
   </div>
 
-  <div id="ov" class="p">
+  <div id="welcome" class="welcome-screen">
+    <section class="welcome-card" aria-labelledby="welcomeTitle">
+      <div class="welcome-brand">
+        <div class="welcome-crest"><svg aria-hidden="true"><use href="#i-crown"/></svg></div>
+        <span class="welcome-kicker">مملكة تنتظر ملكها</span>
+        <h1 id="welcomeTitle">كينجسمور</h1>
+        <p>اختر طريقة دخولك وابدأ رحلتك للسيطرة على الممالك.</p>
+      </div>
+      <div id="welcomeChoices" class="welcome-choices">
+        <button id="guestEntry" class="welcome-action welcome-action--guest" type="button"><span class="welcome-action-icon">♟</span><span class="welcome-action-copy"><strong>دخول كضيف</strong><small>ابدأ اللعب مباشرة دون إنشاء حساب</small></span><span class="welcome-action-arrow">‹</span></button>
+        <button id="loginEntry" class="welcome-action" type="button"><span class="welcome-action-icon">↪</span><span class="welcome-action-copy"><strong>تسجيل الدخول</strong><small>تابع باستخدام حسابك الحالي</small></span><span class="welcome-action-arrow">‹</span></button>
+        <button id="signupEntry" class="welcome-action" type="button"><span class="welcome-action-icon">＋</span><span class="welcome-action-copy"><strong>إنشاء حساب</strong><small>احفظ تقدمك واربطه بحسابك</small></span><span class="welcome-action-arrow">‹</span></button>
+      </div>
+      <form id="accountForm" class="welcome-form" hidden novalidate>
+        <div class="welcome-form-heading"><strong id="accountFormTitle">تسجيل الدخول</strong><small id="accountFormSubtitle">أدخل بيانات حسابك للمتابعة</small></div>
+        <label id="accountNameRow" class="welcome-field" hidden><span>اسم اللاعب</span><input id="accountName" type="text" autocomplete="name" maxlength="30" placeholder="اكتب اسمك داخل اللعبة"></label>
+        <label class="welcome-field"><span>البريد الإلكتروني</span><input id="accountEmail" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" required></label>
+        <label class="welcome-field"><span>كلمة المرور</span><input id="accountPassword" type="password" autocomplete="current-password" minlength="6" placeholder="6 أحرف على الأقل" required></label>
+        <p id="authMessage" class="auth-message" role="alert" aria-live="polite"></p>
+        <button id="submitAccount" class="welcome-submit" type="submit">دخول</button>
+        <button id="backToChoices" class="welcome-back" type="button">العودة للاختيارات</button>
+      </form>
+      <p id="welcomeFooter" class="welcome-footer">يمكنك الدخول كضيف واللعب الفردي في أي وقت.</p>
+    </section>
+  </div>
+
+  <div id="ov" class="p" hidden>
     <div class="crest"><svg><use href="#i-crown"/></svg></div>
-    <div class="kicker">مملكة تنتظر ملكها</div>
-    <h1 id="ot">كينجسمور</h1>
-    <p id="op">اجمع الذهب، سيطر على المناجم، واهزم قلعة الخصم.</p>
+    <div class="kicker">رحلتك تبدأ من هنا</div>
+    <h1 id="ot">خريطة الممالك</h1>
+    <p id="op">اختر ساحة المعركة التالية وافتح طريقك نحو كينجسمور.</p>
     <div id="coins"></div>
     <button id="onlineOpen" class="online-open" type="button">⚔️ اللعب عبر الإنترنت</button>
+    <div class="stage-list-heading"><strong>مراحل الغزو</strong><small>افتح المراحل بالتقدم في المعارك</small></div>
     <div id="lv"></div>
   </div>
 

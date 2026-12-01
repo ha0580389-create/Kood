@@ -18,13 +18,27 @@ export async function initializeKingsmoorOnline(config) {
   const auth = authSdk.getAuth(app);
   const db = dbSdk.getFirestore(app);
   const fns = fnSdk.getFunctions(app, "europe-west1");
-  if (!auth.currentUser) await authSdk.signInAnonymously(auth);
-
   const call = (name, data) =>
     fnSdk.httpsCallable(fns, name)(data || {}).then((result) => result.data);
 
   return {
     get uid() { return auth.currentUser ? auth.currentUser.uid : null; },
+    get currentUser() { return auth.currentUser; },
+    async signInGuest() {
+      if (auth.currentUser && auth.currentUser.isAnonymous) return auth.currentUser;
+      if (auth.currentUser) await authSdk.signOut(auth);
+      const result = await authSdk.signInAnonymously(auth);
+      return result.user;
+    },
+    async signInWithEmail(email, password) {
+      const result = await authSdk.signInWithEmailAndPassword(auth, email, password);
+      return result.user;
+    },
+    async createAccount(email, password, displayName) {
+      const result = await authSdk.createUserWithEmailAndPassword(auth, email, password);
+      if (displayName) await authSdk.updateProfile(result.user, { displayName });
+      return result.user;
+    },
     async getObfuscatedAccountId() {
       const uid = auth.currentUser ? auth.currentUser.uid : "";
       if (!uid || !globalThis.crypto || !globalThis.crypto.subtle) {

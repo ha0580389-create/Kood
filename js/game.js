@@ -664,7 +664,36 @@ $('createOnlineMatch').onclick=async()=>{if(!window.KMOnline){onlineStatus('إع
 $('joinOnlineMatch').onclick=async()=>{if(!window.KMOnline){onlineStatus('إعداد Firebase غير مكتمل.',true);return}const code=$('joinOnlineCode').value.trim().toUpperCase();if(!/^[A-Z0-9]{5,7}$/.test(code)){onlineStatus('أدخل كود الغرفة الصحيح.',true);return}const b=$('joinOnlineMatch');b.disabled=true;onlineStatus('جارٍ الانضمام…');try{await startOnlineMatch(await window.KMOnline.joinMatch(code))}catch(e){console.error(e);onlineStatus(e.message||'تعذّر الانضمام.',true)}finally{b.disabled=false}};
 $('copyOnlineCode').onclick=async()=>{try{await navigator.clipboard.writeText($('onlineCode').textContent);onlineStatus('تم نسخ كود الغرفة.')}catch(e){onlineStatus('حدد الكود وانسخه يدويًا.')}};
 $('leaveOnline').onclick=()=>{if(onlineUnsubscribe){onlineUnsubscribe();onlineUnsubscribe=null}onlineMode=false;onlineSide=0;onlineMatchId=null;onlineRoomCode='';onlineRenderKey=null;onlineBoardOverride=null;onlineActionPending=false;over=false;turn=0;sel=null;$('onlinePanel').hidden=true;$('onlineCodeBox').hidden=true;$('ov').hidden=false;newGame();menu()};
-if(window.KMOnline&&window.KMOnline.watchProfile)onlineProfileUnsubscribe=window.KMOnline.watchProfile(p=>{SV.coins=Number(p.coins)||0;if(p.reserve&&typeof p.reserve==='object')SV.res=p.reserve;SV.daily=p.dailyClaimDate||SV.daily;save();ui();if(!$('st').hidden)store()},e=>console.warn('Firebase profile:',e));
+function attachPlayerProfile(){
+ if(onlineProfileUnsubscribe){onlineProfileUnsubscribe();onlineProfileUnsubscribe=null}
+ if(window.KMOnline&&window.KMOnline.watchProfile)onlineProfileUnsubscribe=window.KMOnline.watchProfile(p=>{SV.coins=Number(p.coins)||0;if(p.reserve&&typeof p.reserve==='object')SV.res=p.reserve;SV.daily=p.dailyClaimDate||SV.daily;save();ui();menu();if(!$('st').hidden)store()},e=>console.warn('Firebase profile:',e));
+}
+function enterKingdom(user,mode){
+ $('welcome').hidden=true;$('accountForm').hidden=true;$('welcomeChoices').hidden=false;$('ov').hidden=false;bk=1;menu();attachPlayerProfile();
+ const playerName=user&&user.displayName?user.displayName:(mode==='guest'?'ضيف':'لاعب');
+ $('msg').textContent=mode==='guest'?'مرحبًا بك يا قائد. اختر مرحلة للبدء.':'مرحبًا '+playerName+'، عادت مملكتك إليك.';
+}
+function authErrorText(error){
+ const code=error&&error.code||'',known={'auth/invalid-email':'صيغة البريد الإلكتروني غير صحيحة.','auth/user-not-found':'لا يوجد حساب بهذا البريد الإلكتروني.','auth/wrong-password':'كلمة المرور غير صحيحة.','auth/invalid-credential':'البريد الإلكتروني أو كلمة المرور غير صحيحة.','auth/email-already-in-use':'هذا البريد مسجل بالفعل. جرّب تسجيل الدخول.','auth/weak-password':'كلمة المرور قصيرة؛ استخدم 6 أحرف على الأقل.','auth/network-request-failed':'تعذّر الاتصال بالإنترنت. حاول مرة أخرى.','auth/too-many-requests':'محاولات كثيرة. انتظر قليلًا ثم حاول مجددًا.','auth/operation-not-allowed':'فعّل تسجيل الدخول بالبريد الإلكتروني من Firebase Authentication.'};
+ return known[code]||'تعذّر إكمال العملية. تحقق من الإعدادات والبيانات ثم حاول مرة أخرى.';
+}
+let accountMode='login';
+function openAccountForm(mode){
+ accountMode=mode;
+ if(!window.KMOnline){$('authMessage').textContent='تسجيل الحسابات يحتاج إعداد Firebase وتفعيل تسجيل الدخول بالبريد الإلكتروني.';$('welcomeChoices').hidden=false;$('accountForm').hidden=true;$('welcomeFooter').textContent='يمكنك اللعب كضيف الآن. الحسابات تحتاج إكمال إعداد Firebase.';return}
+ $('welcomeChoices').hidden=true;$('accountForm').hidden=false;$('accountFormTitle').textContent=mode==='signup'?'إنشاء حساب جديد':'تسجيل الدخول';
+ $('accountFormSubtitle').textContent=mode==='signup'?'أنشئ حسابًا لحفظ تقدمك':'اكتب بيانات حسابك للعودة إلى مملكتك';$('accountNameRow').hidden=mode!=='signup';$('accountName').required=mode==='signup';$('accountPassword').autocomplete=mode==='signup'?'new-password':'current-password';$('submitAccount').textContent=mode==='signup'?'إنشاء الحساب':'تسجيل الدخول';$('authMessage').textContent='';
+}
+$('guestEntry').onclick=async()=>{const button=$('guestEntry');button.disabled=true;$('welcomeFooter').textContent='جارٍ تجهيز دخول الضيف…';try{const user=window.KMOnline?await window.KMOnline.signInGuest():null;enterKingdom(user,'guest')}catch(error){console.error(error);$('welcomeFooter').textContent=authErrorText(error)}finally{button.disabled=false}};
+$('loginEntry').onclick=()=>openAccountForm('login');$('signupEntry').onclick=()=>openAccountForm('signup');
+$('backToChoices').onclick=()=>{$('accountForm').hidden=true;$('welcomeChoices').hidden=false;$('authMessage').textContent=''};
+$('accountForm').addEventListener('submit',async event=>{event.preventDefault();if(!window.KMOnline){$('authMessage').textContent='إعداد Firebase غير مكتمل.';return}
+ const email=$('accountEmail').value.trim(),password=$('accountPassword').value,displayName=$('accountName').value.trim();if(!email||!password){$('authMessage').textContent='أدخل البريد الإلكتروني وكلمة المرور.';return}
+ if(accountMode==='signup'&&displayName.length<2){$('authMessage').textContent='اكتب اسمًا من حرفين على الأقل.';return}if(accountMode==='signup'&&password.length<6){$('authMessage').textContent='كلمة المرور يجب أن تكون 6 أحرف على الأقل.';return}
+ const submit=$('submitAccount');submit.disabled=true;$('authMessage').textContent='جارٍ التحقق من البيانات…';
+ try{const user=accountMode==='signup'?await window.KMOnline.createAccount(email,password,displayName):await window.KMOnline.signInWithEmail(email,password);enterKingdom(user,accountMode)}catch(error){console.error(error);$('authMessage').textContent=authErrorText(error)}finally{submit.disabled=false}
+});
+if(!window.KMOnline){$('welcomeFooter').textContent='دخول الضيف متاح للعب الفردي. الحساب والحفظ السحابي يحتاجان إعداد Firebase.'}else{$('welcomeFooter').textContent='اختر دخول الضيف للبدء، أو سجّل حسابًا لحفظ تقدمك.'}
 
 const recruitToggle=$('recruitToggle'),botPanel=$('bot');
 const setRecruitOpen=open=>{
@@ -676,11 +705,21 @@ const setRecruitOpen=open=>{
 recruitToggle.addEventListener('click',()=>setRecruitOpen(botPanel.classList.contains('recruiter-collapsed')));
 
 $('ob')?.remove();const closeStore=()=>{$('st').hidden=true;if(bk){$('ov').hidden=false;menu()}else{$('ov').hidden=true}};$('cs').onclick=e=>{if(performance.now()<shopUnlockAt||!e.isTrusted||!$('st').hidden)return;bk=0;$('ov').hidden=true;$('st').hidden=false;store()};$('storeClose').onclick=closeStore;$('sb').onclick=closeStore;
-function menu(){const el=$('lv');el.innerHTML='';$('coins').innerHTML=`${icon('coin')}<b>${SV.coins.toLocaleString('en-US')}</b>${SV.perks.vip?icon('crown'):''}`;
- LV.slice(pg*10,pg*10+10).forEach((L,j)=>{const i=pg*10+j,b=document.createElement('button'),w=i<SV.cl;b.disabled=i>SV.cl;b.className=w?'on':'';
-  b.innerHTML=`<span><strong>${String(i+1).padStart(2,'0')} · ${L.n}</strong><small>${L.o}</small></span><b>${w?'مفتوح':['سهل','متوسط','صعب'][L.d]}</b>`;
-  b.onclick=()=>{lvl=i;diff=L.d;R=L.R;$('ov').hidden=true;newGame()};el.appendChild(b)});
- const nv=document.createElement('div');nv.className='row';[['السابق',-1],['التالي',1]].forEach(([t,d])=>{const b=document.createElement('button');b.textContent=`${t} (${pg+1}/10)`;b.disabled=pg+d<0||pg+d>9;b.onclick=()=>{pg+=d;menu()};nv.appendChild(b)});el.appendChild(nv)}
+function menu(){
+ const el=$('lv');el.innerHTML='';
+ $('coins').innerHTML='<svg><use href="#i-coin"/></svg><b>'+SV.coins.toLocaleString('en-US')+'</b>'+(SV.perks.vip?icon('crown'):'');
+ LV.slice(pg*10,pg*10+10).forEach((L,j)=>{
+  const i=pg*10+j,open=i<SV.cl,current=i===SV.cl,b=document.createElement('button');
+  b.disabled=i>SV.cl;b.className='stage-card '+(open?'stage-card--open':current?'stage-card--current':'stage-card--locked');
+  b.innerHTML='<span class="stage-number"><b>'+String(i+1).padStart(2,'0')+'</b><small>مرحلة</small></span>'+'<span class="stage-copy"><strong>'+L.n+'</strong><small>'+L.o+'</small></span>'+'<span class="stage-state">'+(open?'مفتوحة':current?'ابدأ':'مقفلة')+'</span>';
+  b.onclick=()=>{lvl=i;diff=L.d;R=L.R;$('ov').hidden=true;newGame()};el.appendChild(b);
+ });
+ const nav=document.createElement('div');nav.className='stage-pagination';
+ const prev=document.createElement('button');prev.type='button';prev.textContent='السابق';prev.disabled=pg===0;prev.onclick=()=>{pg--;menu()};
+ const label=document.createElement('span');label.textContent='صفحة '+(pg+1)+' من 10';
+ const next=document.createElement('button');next.type='button';next.textContent='التالي';next.disabled=pg>=9;next.onclick=()=>{pg++;menu()};
+ nav.append(prev,label,next);el.appendChild(nav);
+}
 const PK=[[100,'صندوق البداية'],[550,'صندوق الحرب'],[1500,'خزانة الملك']],PR=[['gold','ذهب إضافي','+15 ذهبًا في بداية المعركة',150],['smith','حداد ماهر','فرصة ترقية أعلى',250],['guard','حارس مخضرم','مبارز مجاني في كل معركة',200]];
 const VIP_COST=650,dayStamp=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const card=(ico,title,detail,right)=>`<span class="card-icon">${icon(ico)}</span><span>${title}<small>${detail}</small></span><b>${right}</b>`;
@@ -734,9 +773,9 @@ const fit=()=>{const w=Math.max(1,document.body.clientWidth),h=Math.max(1,docume
 if(window.ResizeObserver)new ResizeObserver(fit).observe(document.body);else window.addEventListener('resize',fit,{passive:true});fit();cam(true);
 newGame();
 preloadRealModels().catch(error=>{console.warn('3D model preload failed:',error);msg('تعذر تحميل النماذج المتقدمة؛ جرّب إعادة التحميل')});
-// Startup is always the level list. The store is available only after the player enters a battle.
-bk=1;$('st').hidden=true;$('ov').hidden=false;$('minePreview').hidden=true;menu();
-window.addEventListener('pageshow',e=>{if(e.persisted){bk=1;$('st').hidden=true;$('ov').hidden=false;$('minePreview').hidden=true;menu()}});
+// Start with a dedicated welcome screen; the stage selector opens after entry.
+bk=1;$('st').hidden=true;$('ov').hidden=true;$('welcome').hidden=false;$('accountForm').hidden=true;$('welcomeChoices').hidden=false;$('minePreview').hidden=true;menu();
+window.addEventListener('pageshow',e=>{if(e.persisted){$('st').hidden=true;$('welcome').hidden=true;$('ov').hidden=false;$('minePreview').hidden=true;menu()}});
 const gameClock=new THREE.Clock();
 (function loop(){requestAnimationFrame(loop);if(document.hidden)return;const t=performance.now()/1000,delta=Math.min(gameClock.getDelta(),.05);cam();
  for(const v of mines){v.cry.rotation.y=t*.55;v.cry.position.y=.28+Math.sin(t*1.7+v.q)*.025;if(v.mineFlag)v.mineFlag.opacity=1}
