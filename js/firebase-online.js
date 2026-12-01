@@ -25,8 +25,8 @@ export async function initializeKingsmoorOnline(config) {
     get uid() { return auth.currentUser ? auth.currentUser.uid : null; },
     get currentUser() { return auth.currentUser; },
     async signInGuest() {
-      if (auth.currentUser && auth.currentUser.isAnonymous) return auth.currentUser;
-      if (auth.currentUser) await authSdk.signOut(auth);
+      // Reuse an existing session instead of accidentally signing a returning player out.
+      if (auth.currentUser) return auth.currentUser;
       const result = await authSdk.signInAnonymously(auth);
       return result.user;
     },
@@ -35,9 +35,19 @@ export async function initializeKingsmoorOnline(config) {
       return result.user;
     },
     async createAccount(email, password, displayName) {
-      const result = await authSdk.createUserWithEmailAndPassword(auth, email, password);
-      if (displayName) await authSdk.updateProfile(result.user, { displayName });
-      return result.user;
+      let user;
+      // Convert the current guest identity into a permanent account so its UID and
+      // server-side game profile remain the same.
+      if (auth.currentUser && auth.currentUser.isAnonymous) {
+        const credential = authSdk.EmailAuthProvider.credential(email, password);
+        const linked = await authSdk.linkWithCredential(auth.currentUser, credential);
+        user = linked.user;
+      } else {
+        const created = await authSdk.createUserWithEmailAndPassword(auth, email, password);
+        user = created.user;
+      }
+      if (displayName) await authSdk.updateProfile(user, { displayName });
+      return user;
     },
     async getObfuscatedAccountId() {
       const uid = auth.currentUser ? auth.currentUser.uid : "";
