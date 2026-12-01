@@ -7,16 +7,49 @@ service cloud.firestore {
       allow read: if signedIn() && request.auth.uid == uid;
       allow write: if false;
     }
-    match /matches/{matchId} {
-      allow read: if signedIn() && request.auth.uid in resource.data.players;
+
+    // Each player can read only their private kingdom state.
+    match /kingdoms/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
       allow write: if false;
+    }
+
+    // The public map exposes only non-sensitive kingdom summary fields.
+    match /publicKingdoms/{uid} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // Players can read only marches and reports in which they participate.
+    match /marches/{marchId} {
+      allow read: if signedIn() &&
+        (resource.data.attackerUid == request.auth.uid ||
+         resource.data.targetUid == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /battleReports/{reportId} {
+      allow read: if signedIn() &&
+        (resource.data.attackerUid == request.auth.uid ||
+         resource.data.targetUid == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /playPurchases/{purchaseHash} {
+      allow read, write: if false;
+    }
+
+    // Server-only tile reservations and old room collections.
+    match /worldTiles/{tileId} {
+      allow read, write: if false;
+    }
+    match /matches/{matchId} {
+      allow read, write: if false;
     }
     match /matchCodes/{code} {
       allow read, write: if false;
     }
-    match /playPurchases/{purchaseHash} {
-      allow read, write: if false;
-    }
+
     match /{document=**} {
       allow read, write: if false;
     }

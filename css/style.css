@@ -564,3 +564,48 @@ body{background:linear-gradient(180deg,#a8d77c 0%,#c2e18e 54%,#e0d1a2 100%)}
  #ov .crest{display:none}
  #lv button.stage-card{min-height:55px}
 }
+
+/* Persistent shared-world kingdom interface */
+.world-panel{max-height:91dvh!important;padding:22px 14px 14px!important}
+.world-panel h1{margin:3px 0 10px!important;color:#f1d18b}
+.world-panel .online-status.error{color:#f0a0a0}
+.world-create{padding:13px;margin:12px 0;border:1px solid rgba(231,193,121,.27);border-radius:14px;background:rgba(255,255,255,.035)}
+.world-create[hidden],#kingdomDashboard[hidden]{display:none!important}
+.world-create input{width:100%;min-height:46px;padding:9px 12px;border:1px solid rgba(231,193,121,.35);border-radius:10px;background:#0d1d29;color:#fff;text-align:right;font-size:14px}
+.world-section-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:15px 2px 8px;text-align:right}
+.world-section-heading strong{color:#f0d18d;font-size:12px}
+.world-section-heading small{color:#9eafb9;font-size:9px}
+.world-identity{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(224,190,120,.33);border-radius:12px;background:rgba(239,200,120,.07);text-align:right}
+.world-identity>div{display:grid;gap:4px;min-width:0}
+.world-identity strong{color:#ffe1a4;font-size:15px}
+.world-identity small{color:#b7c5cc;font-size:10px}
+.world-shield{padding:5px 8px;border-radius:8px;background:rgba(76,165,116,.16);color:#9be0b1;font-size:9px}
+.world-shield[hidden]{display:none!important}
+.world-resources{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:8px}
+.world-resource{display:grid;justify-items:center;gap:3px;padding:8px 3px;border:1px solid rgba(255,255,255,.09);border-radius:9px;background:rgba(8,20,29,.68)}
+.world-resource span{font-size:16px}
+.world-resource small{color:#b6c1c7;font-size:8px}
+.world-resource b{color:#f7dc9c;font-size:11px}
+.world-map{position:relative;min-height:225px;overflow:hidden;border:1px solid rgba(221,188,119,.35);border-radius:15px;background:radial-gradient(ellipse at 50% 48%,rgba(77,125,69,.58),rgba(26,63,45,.85) 60%,rgba(12,34,39,.98)),repeating-linear-gradient(35deg,transparent 0 21px,rgba(255,255,255,.035) 22px 23px)}
+.world-map:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(228,225,184,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(228,225,184,.08) 1px,transparent 1px);background-size:10% 10%;pointer-events:none}
+.world-marker{position:absolute;z-index:1;width:25px;height:25px;display:grid;place-items:center;transform:translate(-50%,-50%);border:1px solid rgba(237,204,136,.65);border-radius:50%;background:#263a49;color:#f2d28d;box-shadow:0 3px 9px rgba(0,0,0,.4);font-size:13px}
+.world-marker--own{width:35px;height:35px;background:linear-gradient(145deg,#f0d28b,#956d39);color:#2b2013;border:2px solid #fff0bf;box-shadow:0 0 0 5px rgba(240,210,139,.16),0 4px 12px #0008;font-size:18px}
+.world-building-list,.world-player-list{display:grid;gap:6px}
+.world-building-card,.world-player-card{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid rgba(255,255,255,.09);border-radius:11px;background:rgba(11,24,34,.76);text-align:right}
+.world-building-icon,.world-player-emblem{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:9px;background:rgba(219,180,105,.12);font-size:20px}
+.world-building-copy,.world-player-copy{min-width:0;flex:1;display:grid;gap:3px}
+.world-building-copy b,.world-player-copy b{color:#f0e2c5;font-size:11px}
+.world-building-copy small,.world-player-copy small{color:#a8b8c0;font-size:9px}
+.world-building-card button,.world-player-card button{min-width:62px;min-height:34px;padding:5px 8px;color:#f4d892;font-size:10px;font-weight:900}
+.world-building-card button:disabled,.world-player-card button:disabled{opacity:.35}
+.world-training{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.world-training button{min-height:43px;padding:6px 4px;color:#edd59b;font-size:9px;line-height:1.35}
+.world-army{margin-top:8px;padding:9px;border-radius:9px;background:rgba(255,255,255,.045);color:#c8d2d4;font-size:10px;text-align:center}
+.world-empty{padding:14px;color:#aebbc3;font-size:11px;line-height:1.6;text-align:center}
+@media(max-width:410px){
+ .world-panel{width:95%!important;max-height:92dvh!important;padding:19px 10px 11px!important}
+ .world-map{min-height:190px}
+ .world-resource{padding:6px 2px}
+ .world-resource b{font-size:9px}
+ .world-training button{font-size:8px}
+}

@@ -3,6 +3,7 @@ const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { setGlobalOptions } = require("firebase-functions/v2");
+const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { defineSecret, defineString } = require("firebase-functions/params");
 const { logger } = require("firebase-functions");
 
@@ -173,68 +174,325 @@ function applyAction(s,side,a,profile) {
   throw new HttpsError("invalid-argument","Unsupported action.");
 }
 
-exports.createMatch=onCall(async(req)=>{
-  const uid=authUid(req),radius=13,match=db.collection("matches").doc();
-  const code=crypto.randomBytes(4).toString("hex").slice(0,7).toUpperCase();
-  const codeRef=db.collection("matchCodes").doc(code);
-  const state={matchId:match.id,code,status:"waiting",players:[uid,null],radius,level:0,
-    board:makeBoard(radius),
-    castles:[
-      {id:"castle_0",side:0,q:1-radius,r:radius-2,hp:24,maxHp:24},
-      {id:"castle_1",side:1,q:radius-1,r:2-radius,hp:24,maxHp:24}
-    ],
-    units:[],gold:[30,30],currentSide:0,turnNumber:1,winnerSide:null,
-    createdAt:FieldValue.serverTimestamp(),updatedAt:FieldValue.serverTimestamp()
+
+const WORLD_ID = "main";
+const WORLD_SIZE = 1000;
+const MAX_OFFLINE_HOURS = 48;
+const BUILDING_BASE_COSTS = {
+  castle:      { wood: 350, iron: 220, wheat: 100, gold: 250 },
+  farm:        { wood: 80, iron: 20, wheat: 0, gold: 20 },
+  lumberMill:  { wood: 60, iron: 25, wheat: 0, gold: 20 },
+  ironMine:    { wood: 90, iron: 20, wheat: 0, gold: 30 },
+  crystalMine: { wood: 140, iron: 110, wheat: 0, gold: 80 },
+  goldMine:    { wood: 160, iron: 130, wheat: 0, gold: 120 },
+  barracks:    { wood: 120, iron: 100, wheat: 50, gold: 80 },
+  wall:        { wood: 100, iron: 140, wheat: 0, gold: 60 },
+  watchTower:  { wood: 120, iron: 120, wheat: 0, gold: 100, crystal: 10 }
+};
+const TROOP_DATA = {
+  infantry: { wood: 0, iron: 2, wheat: 12, gold: 3, power: 1.0 },
+  archers:  { wood: 4, iron: 1, wheat: 14, gold: 5, power: 1.25 },
+  cavalry:  { wood: 3, iron: 8, wheat: 24, gold: 12, power: 1.7 }
+};
+const BUILDING_NAMES = {
+  castle:"القلعة", farm:"المزرعة", lumberMill:"منشرة الأخشاب",
+  ironMine:"منجم الحديد", crystalMine:"منجم الكريستال", goldMine:"منجم الذهب",
+  barracks:"ثكنة الجيش", wall:"السور", watchTower:"برج المراقبة"
+};
+const TROOP_NAMES = { infantry:"المشاة", archers:"الرماة", cavalry:"الفرسان" };
+const kingdomRef = uid => db.collection("kingdoms").doc(uid);
+const publicKingdomRef = uid => db.collection("publicKingdoms").doc(uid);
+const worldTileRef = (x,y) => db.collection("worldTiles").doc(x+"_"+y);
+const battleReportRef = () => db.collection("battleReports").doc();
+
+function toMillis(value) {
+  if (!value) return Date.now();
+  if (typeof value.toMillis === "function") return value.toMillis();
+  if (value instanceof Date) return value.getTime();
+  if (typeof value === "number") return value;
+  if (value._seconds) return value._seconds * 1000;
+  return Date.now();
+}
+function produceEconomy(source, now = Date.now()) {
+  const k = { ...source, resources:{...(source.resources||{})},
+    buildings:{...(source.buildings||{})}, army:{...(source.army||{})} };
+  const last = toMillis(k.lastEconomyAt);
+  const hours = Math.min(MAX_OFFLINE_HOURS, Math.max(0,(now-last)/3600000));
+  const b = k.buildings;
+  const hourly = {
+    wood: 5 + (Number(b.lumberMill)||0)*9,
+    iron: 3 + (Number(b.ironMine)||0)*7,
+    wheat: 8 + (Number(b.farm)||0)*12,
+    crystal: (Number(b.crystalMine)||0)*2,
+    gold: (Number(b.goldMine)||0)*2
   };
-  await db.runTransaction(async(tx)=>{
-    const old=await tx.get(codeRef);
-    if(old.exists) throw new HttpsError("aborted","Please create the room again.");
-    tx.create(match,state);tx.create(codeRef,{matchId:match.id});
-    ensureProfile(tx,uid);
-  });
-  return {matchId:match.id,code};
-});
-
-exports.joinMatch=onCall(async(req)=>{
-  const uid=authUid(req),code=String((req.data||{}).code||"").trim().toUpperCase();
-  if(!/^[A-Z0-9]{5,7}$/.test(code)) throw new HttpsError("invalid-argument","Invalid room code.");
-  const lookup=await db.collection("matchCodes").doc(code).get();
-  if(!lookup.exists) throw new HttpsError("not-found","Room not found.");
-  const ref=db.collection("matches").doc(lookup.get("matchId"));
-  await db.runTransaction(async(tx)=>{
-    const snap=await tx.get(ref);
-    if(!snap.exists) throw new HttpsError("not-found","Room not found.");
-    const s=snap.data();
-    if(s.players.includes(uid)) return;
-    if(s.status!=="waiting"||s.players[1]!==null) throw new HttpsError("failed-precondition","Room is full or already started.");
-    s.players[1]=uid;s.status="active";s.updatedAt=FieldValue.serverTimestamp();
-    tx.set(ref,s);ensureProfile(tx,uid);
-  });
-  return {matchId:ref.id,code};
-});
-
-exports.submitMatchAction=onCall(async(req)=>{
-  const uid=authUid(req),data=req.data||{},matchId=String(data.matchId||"");
-  if(!/^[A-Za-z0-9_-]{10,40}$/.test(matchId)) throw new HttpsError("invalid-argument","Invalid match id.");
-  const ref=db.collection("matches").doc(matchId),playerRef=profileRef(uid);
-  await db.runTransaction(async(tx)=>{
-    const snap=await tx.get(ref);
-    if(!snap.exists) throw new HttpsError("not-found","Match not found.");
-    const playerSnap=await tx.get(playerRef);
-    const profile=playerSnap.exists?playerSnap.data():{coins:0,reserve:{}};
-    const old=snap.data();
-    if(old.status!=="active") throw new HttpsError("failed-precondition","Match is not active.");
-    const side=old.players.indexOf(uid);
-    if(side<0) throw new HttpsError("permission-denied","You are not in this match.");
-    if(old.currentSide!==side) throw new HttpsError("failed-precondition","It is not your turn.");
-    const previousCoins=Number(profile.coins||0);
-    const next=cloneState(old);applyAction(next,side,data.action,profile);
-    next.updatedAt=FieldValue.serverTimestamp();tx.set(ref,next);
-    if(Number(profile.coins||0)!==previousCoins){
-      tx.set(playerRef,{coins:Number(profile.coins||0),updatedAt:FieldValue.serverTimestamp()},{merge:true});
+  for (const name of Object.keys(hourly)) {
+    const current = Number(k.resources[name]||0);
+    k.resources[name] = Math.min(500000, current + Math.floor(hourly[name]*hours));
+  }
+  k.lastEconomyAt = new Date(now);
+  return k;
+}
+function kingdomPower(k) {
+  const army = k.army||{}, buildings = k.buildings||{};
+  const troopPower = Number(army.infantry||0) + Number(army.archers||0)*1.25 + Number(army.cavalry||0)*1.7;
+  const buildingPower = Object.values(buildings).reduce((sum,n)=>sum+Number(n||0),0)*12;
+  return Math.floor((Number(k.castleLevel||1)*100) + troopPower*4 + buildingPower);
+}
+function publicKingdomData(k) {
+  return {
+    uid:k.uid, worldId:WORLD_ID, name:k.name, x:k.x, y:k.y,
+    castleLevel:k.castleLevel, power:kingdomPower(k),
+    shieldUntil:k.shieldUntil, createdAt:k.createdAt,
+    updatedAt:FieldValue.serverTimestamp()
+  };
+}
+function saveKingdom(tx,k) {
+  tx.set(kingdomRef(k.uid),k);
+  tx.set(publicKingdomRef(k.uid),publicKingdomData(k),{merge:true});
+}
+function resourceCostFor(building, nextLevel) {
+  const base=BUILDING_BASE_COSTS[building];
+  const multiplier=Math.max(1,nextLevel);
+  const cost={};
+  for(const [resource,amount] of Object.entries(base)) cost[resource]=amount*multiplier;
+  return cost;
+}
+function deductResources(k,cost) {
+  for(const [resource,amount] of Object.entries(cost)) {
+    if(Number(k.resources[resource]||0)<amount) {
+      throw new HttpsError("failed-precondition","موارد غير كافية: "+resource);
     }
+  }
+  for(const [resource,amount] of Object.entries(cost)) k.resources[resource]-=amount;
+}
+function nearestWorldKingdoms(docs,originUid,origin) {
+  return docs.map(doc=>({ ...doc.data(), uid:doc.id }))
+    .filter(k=>k.uid!==originUid)
+    .map(k=>({...k,distance:Math.round(Math.hypot(k.x-origin.x,k.y-origin.y))}))
+    .sort((a,b)=>a.distance-b.distance)
+    .slice(0,30);
+}
+async function resolveDueWorldMarches(limit=30) {
+  const now=new Date();
+  const due=await db.collection("marches")
+    .where("status","==","marching")
+    .where("arrivesAt","<=",now)
+    .orderBy("arrivesAt","asc")
+    .limit(limit).get();
+  let processed=0;
+  for(const marchDoc of due.docs) {
+    const marchRef=marchDoc.ref, reportRef=battleReportRef();
+    await db.runTransaction(async(tx)=>{
+      const marchSnap=await tx.get(marchRef);
+      if(!marchSnap.exists) return;
+      const march=marchSnap.data();
+      if(march.status!=="marching"||toMillis(march.arrivesAt)>Date.now()) return;
+      const attackRef=kingdomRef(march.attackerUid), defendRef=kingdomRef(march.targetUid);
+      const attackSnap=await tx.get(attackRef),defendSnap=await tx.get(defendRef);
+      if(!attackSnap.exists) {
+        tx.update(marchRef,{status:"cancelled",resolvedAt:FieldValue.serverTimestamp()});
+        return;
+      }
+      const attacker=produceEconomy(attackSnap.data());
+      if(!defendSnap.exists) {
+        const returned={...(attacker.army||{})};
+        for(const [type,count] of Object.entries(march.troops||{})) returned[type]=(returned[type]||0)+Number(count||0);
+        attacker.army=returned;
+        saveKingdom(tx,attacker);
+        tx.update(marchRef,{status:"target_missing",resolvedAt:FieldValue.serverTimestamp()});
+        return;
+      }
+      const defender=produceEconomy(defendSnap.data());
+      const sent=march.troops||{};
+      const defenders=defender.army||{};
+      const attackPower=Object.entries(sent).reduce((sum,[type,count])=>sum+(TROOP_DATA[type]?.power||0)*Number(count||0),0);
+      const defenceArmy=Object.entries(defenders).reduce((sum,[type,count])=>sum+(TROOP_DATA[type]?.power||0)*Number(count||0),0);
+      const buildings=defender.buildings||{};
+      const defencePower=defenceArmy*1.15 + (Number(buildings.wall)||0)*24 +
+        (Number(buildings.watchTower)||0)*32 + (Number(defender.castleLevel)||1)*35;
+      const attackerWon=attackPower>defencePower;
+      const attackLossRate=attackerWon?.28:.72;
+      const defenceLossRate=attackerWon?.68:.30;
+      const survivingAttackers={};
+      for(const type of Object.keys(TROOP_DATA)) {
+        const count=Number(sent[type]||0);
+        const lost=Math.min(count,Math.ceil(count*attackLossRate));
+        survivingAttackers[type]=count-lost;
+      }
+      for(const type of Object.keys(TROOP_DATA)) {
+        const count=Number(defenders[type]||0);
+        const lost=Math.min(count,Math.ceil(count*defenceLossRate));
+        defender.army[type]=count-lost;
+      }
+      attacker.army={...(attacker.army||{})};
+      for(const type of Object.keys(TROOP_DATA)) {
+        attacker.army[type]=(Number(attacker.army[type]||0)+survivingAttackers[type]);
+      }
+      const loot={};
+      if(attackerWon) {
+        for(const resource of ["wood","iron","wheat","crystal","gold"]) {
+          const stolen=Math.floor(Number(defender.resources[resource]||0)*.12);
+          defender.resources[resource]-=stolen;
+          attacker.resources[resource]=Math.min(500000,Number(attacker.resources[resource]||0)+stolen);
+          loot[resource]=stolen;
+        }
+        defender.shieldUntil=Date.now()+30*60*1000;
+      }
+      const report={
+        attackerUid:march.attackerUid,targetUid:march.targetUid,
+        attackerName:attacker.name,defenderName:defender.name,
+        attackerWon,attackPower:Math.round(attackPower),defencePower:Math.round(defencePower),
+        sent,attackerSurvivors:survivingAttackers,loot,
+        createdAt:FieldValue.serverTimestamp()
+      };
+      tx.create(reportRef,report);
+      saveKingdom(tx,attacker);
+      saveKingdom(tx,defender);
+      tx.update(marchRef,{
+        status:"resolved",attackerWon,reportId:reportRef.id,
+        resolvedAt:FieldValue.serverTimestamp()
+      });
+      processed++;
+    });
+  }
+  return processed;
+}
+
+exports.createKingdom=onCall(async(req)=>{
+  const uid=authUid(req),name=String((req.data||{}).name||"").trim().slice(0,24);
+  if(name.length<2) throw new HttpsError("invalid-argument","اكتب اسم المملكة من حرفين على الأقل.");
+  const ref=kingdomRef(uid);
+  for(let attempt=0;attempt<80;attempt++) {
+    const x=crypto.randomInt(0,WORLD_SIZE),y=crypto.randomInt(0,WORLD_SIZE);
+    const tileRef=worldTileRef(x,y);
+    const created=await db.runTransaction(async(tx)=>{
+      const existing=await tx.get(ref);
+      if(existing.exists) {
+        const updated=produceEconomy(existing.data());
+        saveKingdom(tx,updated);
+        ensureProfile(tx,uid);
+        return {created:false,kingdom:updated};
+      }
+      const occupied=await tx.get(tileRef);
+      if(occupied.exists) return null;
+      const now=new Date();
+      const kingdom={
+        uid,worldId:WORLD_ID,name,x,y,
+        castleLevel:1,
+        buildings:{castle:1,farm:1,lumberMill:1,ironMine:1,crystalMine:0,goldMine:0,barracks:1,wall:1,watchTower:0},
+        resources:{wood:500,iron:250,wheat:650,crystal:40,gold:300},
+        army:{infantry:20,archers:8,cavalry:3},
+        shieldUntil:now.getTime()+24*60*60*1000,
+        lastEconomyAt:now,createdAt:now,updatedAt:now
+      };
+      tx.create(tileRef,{uid,worldId:WORLD_ID,createdAt:FieldValue.serverTimestamp()});
+      tx.create(ref,kingdom);
+      tx.create(publicKingdomRef(uid),publicKingdomData(kingdom));
+      ensureProfile(tx,uid);
+      return {created:true,kingdom};
+    });
+    if(created) return created;
+  }
+  throw new HttpsError("resource-exhausted","تعذّر إيجاد موقع فارغ. حاول مرة أخرى.");
+});
+
+exports.getWorldState=onCall(async(req)=>{
+  const uid=authUid(req);
+  await resolveDueWorldMarches(30);
+  const ref=kingdomRef(uid);
+  const result=await db.runTransaction(async(tx)=>{
+    const snap=await tx.get(ref);
+    if(!snap.exists) return null;
+    const k=produceEconomy(snap.data());
+    saveKingdom(tx,k);
+    return k;
   });
-  return {accepted:true};
+  if(!result) return {hasKingdom:false,nearby:[]};
+  const docs=await db.collection("publicKingdoms").orderBy("updatedAt","desc").limit(150).get();
+  return {hasKingdom:true,kingdom:result,nearby:nearestWorldKingdoms(docs.docs,uid,result)};
+});
+
+exports.upgradeBuilding=onCall(async(req)=>{
+  const uid=authUid(req),building=String((req.data||{}).building||"");
+  if(!Object.prototype.hasOwnProperty.call(BUILDING_BASE_COSTS,building)) throw new HttpsError("invalid-argument","مبنى غير معروف.");
+  let updated;
+  await db.runTransaction(async(tx)=>{
+    const snap=await tx.get(kingdomRef(uid));
+    if(!snap.exists) throw new HttpsError("failed-precondition","أنشئ مملكتك أولًا.");
+    const k=produceEconomy(snap.data()),current=Number(k.buildings[building]||0),next=current+1;
+    if(next>30) throw new HttpsError("failed-precondition","وصل المبنى إلى المستوى الأقصى.");
+    if(building!=="castle"&&next>Number(k.castleLevel||1)*2) throw new HttpsError("failed-precondition","طوّر القلعة الرئيسية أولًا.");
+    const cost=resourceCostFor(building,next);
+    deductResources(k,cost);
+    k.buildings[building]=next;
+    if(building==="castle") k.castleLevel=next;
+    k.updatedAt=new Date();
+    updated=k;saveKingdom(tx,k);
+  });
+  return {kingdom:updated};
+});
+
+exports.trainWorldTroops=onCall(async(req)=>{
+  const uid=authUid(req),data=req.data||{},type=String(data.type||""),count=Math.floor(Number(data.count)||0),price=TROOP_DATA[type];
+  if(!price||count<1||count>100) throw new HttpsError("invalid-argument","عدد الجنود أو نوعهم غير صحيح.");
+  let updated;
+  await db.runTransaction(async(tx)=>{
+    const snap=await tx.get(kingdomRef(uid));
+    if(!snap.exists) throw new HttpsError("failed-precondition","أنشئ مملكتك أولًا.");
+    const k=produceEconomy(snap.data());
+    if(Number(k.buildings.barracks||0)<1) throw new HttpsError("failed-precondition","ابنِ ثكنة الجيش أولًا.");
+    const cost={};
+    for(const resource of ["wood","iron","wheat","gold"]) if(price[resource]) cost[resource]=price[resource]*count;
+    deductResources(k,cost);
+    k.army[type]=Number(k.army[type]||0)+count;
+    if(k.army[type]>10000) throw new HttpsError("resource-exhausted","وصل الجيش إلى الحد الأقصى.");
+    k.updatedAt=new Date();updated=k;saveKingdom(tx,k);
+  });
+  return {kingdom:updated};
+});
+
+exports.launchWorldAttack=onCall(async(req)=>{
+  const uid=authUid(req),targetUid=String((req.data||{}).targetUid||"");
+  if(!targetUid||targetUid===uid) throw new HttpsError("invalid-argument","اختر مملكة عدوًا.");
+  const marchRef=db.collection("marches").doc();
+  let arrivalMs=0;
+  await db.runTransaction(async(tx)=>{
+    const ownSnap=await tx.get(kingdomRef(uid));
+    const targetSnap=await tx.get(kingdomRef(targetUid));
+    if(!ownSnap.exists||!targetSnap.exists) throw new HttpsError("not-found","إحدى المملكتين غير موجودة.");
+    const own=produceEconomy(ownSnap.data()),target=produceEconomy(targetSnap.data());
+    if(toMillis(target.shieldUntil)>Date.now()) throw new HttpsError("failed-precondition","هذه المملكة محمية مؤقتًا.");
+    const sent={};
+    for(const type of Object.keys(TROOP_DATA)) {
+      const available=Number(own.army[type]||0);
+      sent[type]=Math.floor(available*.5);
+    }
+    if(Object.values(sent).reduce((a,b)=>a+b,0)<3) throw new HttpsError("failed-precondition","تحتاج إلى ثلاثة جنود على الأقل لإرسال حملة.");
+    for(const type of Object.keys(TROOP_DATA)) own.army[type]-=sent[type];
+    const distance=Math.hypot(own.x-target.x,own.y-target.y);
+    arrivalMs=Date.now()+Math.min(6*60*60*1000,Math.max(60*1000,45*1000+distance*450));
+    const march={
+      worldId:WORLD_ID,attackerUid:uid,targetUid,
+      attackerName:own.name,targetName:target.name,
+      troops:sent,status:"marching",distance:Math.round(distance),
+      launchedAt:new Date(),arrivesAt:new Date(arrivalMs)
+    };
+    saveKingdom(tx,own);
+    tx.create(marchRef,march);
+  });
+  return {marchId:marchRef.id,arrivesAt:arrivalMs};
+});
+
+exports.refreshWorld=onCall(async(req)=>{
+  authUid(req);
+  const processed=await resolveDueWorldMarches(50);
+  return {processed};
+});
+
+// Server-side world clock: attacks resolve even when both players are offline.
+exports.worldMarchTicker=onSchedule("every 1 minutes",async()=>{
+  await resolveDueWorldMarches(50);
 });
 
 exports.claimDailyReward=onCall(async(req)=>{

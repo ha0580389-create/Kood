@@ -183,27 +183,50 @@
     <h1 id="ot">خريطة الممالك</h1>
     <p id="op">اختر ساحة المعركة التالية وافتح طريقك نحو كينجسمور.</p>
     <div id="coins"></div>
-    <button id="onlineOpen" class="online-open" type="button">⚔️ اللعب عبر الإنترنت</button>
+    <button id="onlineOpen" class="online-open" type="button">🌍 العالم المفتوح</button>
     <div class="stage-list-heading"><strong>مراحل الغزو</strong><small>افتح المراحل بالتقدم في المعارك</small></div>
     <div id="lv"></div>
   </div>
 
-  <div id="onlinePanel" class="p online-panel" hidden>
+  <div id="onlinePanel" class="p online-panel world-panel" hidden>
     <button id="onlineClose" class="store-close" type="button" aria-label="إغلاق">×</button>
-    <div class="store-ribbon">ساحات كينجسمور</div>
-    <h1>اللعب عبر الإنترنت</h1>
-    <p id="onlineStatus" class="online-status">يتطلب الاتصال بمشروع Firebase الخاص بك.</p>
-    <div id="onlineCodeBox" class="online-code-box" hidden>
-      <span>كود الغرفة</span><strong id="onlineCode">-------</strong>
-      <button id="copyOnlineCode" type="button">نسخ الكود</button>
-    </div>
-    <button id="createOnlineMatch" class="online-primary" type="button">إنشاء غرفة جديدة</button>
-    <div class="online-join-row">
-      <input id="joinOnlineCode" type="text" inputmode="latin" maxlength="7" placeholder="أدخل كود الغرفة" autocomplete="off">
-      <button id="joinOnlineMatch" type="button">انضم</button>
-    </div>
-    <button id="leaveOnline" class="online-secondary" type="button">العودة إلى اللعب الفردي</button>
-    <p class="online-note">أنشئ غرفة وشارك الكود مع لاعب آخر. تبدأ المباراة عند انضمامه.</p>
+    <div class="store-ribbon">KINGSMOOR WORLD</div>
+    <h1>العالم المفتوح</h1>
+    <p id="onlineStatus" class="online-status">جارٍ الاتصال بسيرفر الممالك…</p>
+
+    <section id="kingdomCreateForm" class="world-create" hidden>
+      <div class="world-section-heading"><strong>احجز موقع مملكتك</strong><small>سيُخصص لك موقع دائم في العالم</small></div>
+      <input id="kingdomNameInput" type="text" maxlength="24" placeholder="اسم مملكتك الجديدة">
+      <button id="createKingdomButton" class="online-primary" type="button">إنشاء مملكتي</button>
+    </section>
+
+    <section id="kingdomDashboard" hidden>
+      <div class="world-identity">
+        <div><strong id="worldKingdomName">مملكتي</strong><small id="worldKingdomMeta">المستوى 1 · الموقع —</small></div>
+        <span id="worldShield" class="world-shield">حماية</span>
+      </div>
+      <div id="worldResources" class="world-resources"></div>
+
+      <div class="world-section-heading"><strong>خريطة الممالك</strong><small>موقعك ومواقع اللاعبين</small></div>
+      <div id="worldMap" class="world-map" aria-label="خريطة العالم"></div>
+
+      <div class="world-section-heading"><strong>مباني مملكتك</strong><small>التطوير يستهلك الموارد</small></div>
+      <div id="worldBuildings" class="world-building-list"></div>
+
+      <div class="world-section-heading"><strong>تدريب الجيش</strong><small>قوِّ دفاعاتك قبل الهجوم</small></div>
+      <div id="worldTraining" class="world-training">
+        <button type="button" data-world-train="infantry">تدريب 5 مشاة</button>
+        <button type="button" data-world-train="archers">تدريب 5 رماة</button>
+        <button type="button" data-world-train="cavalry">تدريب 5 فرسان</button>
+      </div>
+      <div id="worldArmy" class="world-army"></div>
+
+      <div class="world-section-heading"><strong>الممالك المجاورة</strong><small>لاعبون حقيقيون في العالم نفسه</small></div>
+      <div id="worldPlayers" class="world-player-list"></div>
+      <button id="worldRefresh" class="online-secondary" type="button">تحديث العالم والحملات</button>
+    </section>
+
+    <p class="online-note">كل قلعة محفوظة على الخادم. يمكن للاعبين البناء والتجنيد وإرسال الحملات حتى عند خروج الخصم.</p>
   </div>
 
   <div id="st" class="p store-panel" hidden>

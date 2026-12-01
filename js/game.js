@@ -657,13 +657,129 @@ function applyOnlineSnapshot(s){
  ui();
 }
 async function submitOnlineAction(action){if(!onlineMode||!onlineMatchId||!window.KMOnline||onlineActionPending)return;onlineActionPending=true;busy=true;ui();msg('جارٍ إرسال الحركة إلى السيرفر…');try{await window.KMOnline.submitAction(onlineMatchId,action)}catch(e){console.error(e);msg(e.message||'رفض الخادم الحركة.');onlineStatus(e.message||'رفض الخادم الحركة.',true)}finally{onlineActionPending=false;busy=false;ui()}}
-async function startOnlineMatch(result){if(!window.KMOnline||!result||!result.matchId)throw new Error('خدمة Firebase غير جاهزة.');if(onlineUnsubscribe){onlineUnsubscribe();onlineUnsubscribe=null}onlineMode=true;onlineMatchId=result.matchId;onlineRoomCode=result.code||'';onlineRenderKey=null;$('onlinePanel').hidden=false;$('ov').hidden=true;$('onlineCodeBox').hidden=false;$('onlineCode').textContent=onlineRoomCode||'-------';onlineStatus('جارٍ الاتصال بالغرفة…');onlineUnsubscribe=window.KMOnline.watchMatch(onlineMatchId,s=>{if(!s){onlineStatus('الغرفة غير موجودة أو تم حذفها.',true);return}applyOnlineSnapshot(s)},e=>{console.error(e);onlineStatus('تعذّر استقبال المباراة من Firebase.',true)})}
-$('onlineOpen').onclick=()=>{$('onlinePanel').hidden=false;$('ov').hidden=true;onlineStatus(window.KMOnline?'أنشئ غرفة أو أدخل كود صديقك.':'أكمل إعداد Firebase في js/firebase-config.js أولًا.',!window.KMOnline)};
-$('onlineClose').onclick=()=>{$('onlinePanel').hidden=true;if(!onlineMode)$('ov').hidden=false};
-$('createOnlineMatch').onclick=async()=>{if(!window.KMOnline){onlineStatus('إعداد Firebase غير مكتمل.',true);return}const b=$('createOnlineMatch');b.disabled=true;onlineStatus('جارٍ إنشاء الغرفة…');try{await startOnlineMatch(await window.KMOnline.createMatch())}catch(e){console.error(e);onlineStatus(e.message||'تعذّر إنشاء الغرفة.',true)}finally{b.disabled=false}};
-$('joinOnlineMatch').onclick=async()=>{if(!window.KMOnline){onlineStatus('إعداد Firebase غير مكتمل.',true);return}const code=$('joinOnlineCode').value.trim().toUpperCase();if(!/^[A-Z0-9]{5,7}$/.test(code)){onlineStatus('أدخل كود الغرفة الصحيح.',true);return}const b=$('joinOnlineMatch');b.disabled=true;onlineStatus('جارٍ الانضمام…');try{await startOnlineMatch(await window.KMOnline.joinMatch(code))}catch(e){console.error(e);onlineStatus(e.message||'تعذّر الانضمام.',true)}finally{b.disabled=false}};
-$('copyOnlineCode').onclick=async()=>{try{await navigator.clipboard.writeText($('onlineCode').textContent);onlineStatus('تم نسخ كود الغرفة.')}catch(e){onlineStatus('حدد الكود وانسخه يدويًا.')}};
-$('leaveOnline').onclick=()=>{if(onlineUnsubscribe){onlineUnsubscribe();onlineUnsubscribe=null}onlineMode=false;onlineSide=0;onlineMatchId=null;onlineRoomCode='';onlineRenderKey=null;onlineBoardOverride=null;onlineActionPending=false;over=false;turn=0;sel=null;$('onlinePanel').hidden=true;$('onlineCodeBox').hidden=true;$('ov').hidden=false;newGame();menu()};
+
+let worldKingdom=null,worldNearby=[],worldUnsubscribers=[];
+const worldBuildingLabels={
+ castle:"القلعة الرئيسية",farm:"المزرعة",lumberMill:"منشرة الأخشاب",
+ ironMine:"منجم الحديد",crystalMine:"منجم الكريستال",goldMine:"منجم الذهب",
+ barracks:"ثكنة الجيش",wall:"السور الدفاعي",watchTower:"برج المراقبة"
+};
+const worldResourceLabels={wood:"خشب",iron:"حديد",wheat:"قمح",crystal:"كريستال",gold:"ذهب"};
+const worldResourceIcons={wood:"🪵",iron:"⛓️",wheat:"🌾",crystal:"💎",gold:"🪙"};
+const safeText=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+function worldStatus(message,error=false){const node=$('onlineStatus');node.textContent=message;node.classList.toggle('error',!!error)}
+function renderWorldState(){
+ if(!worldKingdom){$('kingdomCreateForm').hidden=false;$('kingdomDashboard').hidden=true;return}
+ $('kingdomCreateForm').hidden=true;$('kingdomDashboard').hidden=false;
+ $('worldKingdomName').textContent=worldKingdom.name||'مملكتي';
+ $('worldKingdomMeta').textContent='المستوى '+worldKingdom.castleLevel+' · الموقع '+worldKingdom.x+','+worldKingdom.y+' · القوة '+Number(worldKingdom.power||0).toLocaleString('en-US');
+ const shieldUntil=Number(worldKingdom.shieldUntil)||0;
+ $('worldShield').hidden=shieldUntil<Date.now();
+ $('worldResources').innerHTML=Object.entries(worldResourceLabels).map(([key,label])=>
+  '<div class="world-resource"><span>'+worldResourceIcons[key]+'</span><small>'+label+'</small><b>'+Math.floor(Number(worldKingdom.resources?.[key]||0)).toLocaleString('en-US')+'</b></div>'
+ ).join('');
+ $('worldArmy').innerHTML='<b>قواتك:</b> '+[
+  'مشاة '+Number(worldKingdom.army?.infantry||0),
+  'رماة '+Number(worldKingdom.army?.archers||0),
+  'فرسان '+Number(worldKingdom.army?.cavalry||0)
+ ].join(' · ');
+ $('worldBuildings').innerHTML=Object.entries(worldBuildingLabels).map(([key,label])=>{
+  const level=Number(worldKingdom.buildings?.[key]||0);
+  const disabled=level>=30|| (key!=='castle'&&level>=Number(worldKingdom.castleLevel||1)*2);
+  return '<div class="world-building-card"><span class="world-building-icon">🏰</span><span class="world-building-copy"><b>'+label+'</b><small>المستوى '+level+'</small></span><button type="button" data-world-upgrade="'+key+'" '+(disabled?'disabled':'')+'>تطوير</button></div>';
+ }).join('');
+ const markers=[{...worldKingdom,own:true},...worldNearby];
+ $('worldMap').innerHTML=markers.map((item,index)=>{
+  const x=7+(Math.max(0,Math.min(999,Number(item.x)||0))/999)*86;
+  const y=8+(Math.max(0,Math.min(999,Number(item.y)||0))/999)*82;
+  return '<div class="world-marker '+(item.own?'world-marker--own':'')+'" style="left:'+x+'%;top:'+y+'%" title="'+safeText(item.name)+' · مستوى '+Number(item.castleLevel||1)+'"><span>'+(item.own?'♛':'♜')+'</span></div>';
+ }).join('');
+ $('worldPlayers').innerHTML=worldNearby.length?worldNearby.map(item=>{
+  const shield=Number(item.shieldUntil)>Date.now();
+  return '<div class="world-player-card"><span class="world-player-emblem">🏰</span><span class="world-player-copy"><b>'+safeText(item.name||'مملكة مجهولة')+'</b><small>المستوى '+Number(item.castleLevel||1)+' · على بعد '+Number(item.distance||0)+' وحدة · القوة '+Number(item.power||0)+'</small></span><button type="button" data-world-attack="'+safeText(item.uid)+'" '+(shield?'disabled':'')+'>'+(shield?'محمي':'هجوم')+'</button></div>';
+ }).join(''):'<p class="world-empty">أنت أول مملكة في هذه المنطقة. ستظهر الممالك الأخرى هنا عند انضمام اللاعبين.';
+}
+function stopWorldWatchers(){for(const unsub of worldUnsubscribers)try{unsub()}catch(e){}worldUnsubscribers=[]}
+function startWorldWatchers(){
+ stopWorldWatchers();
+ if(!window.KMOnline)return;
+ worldUnsubscribers.push(window.KMOnline.watchKingdom(k=>{
+  if(k){worldKingdom=k;renderWorldState()}
+ },e=>worldStatus('تعذّر تحديث قلعتك: '+(e.message||'خطأ اتصال'),true)));
+ worldUnsubscribers.push(window.KMOnline.watchWorld(list=>{
+  worldNearby=list.filter(k=>k.uid!==window.KMOnline.uid)
+    .map(k=>({...k,distance:Math.round(Math.hypot(k.x-worldKingdom.x,k.y-worldKingdom.y))}))
+    .sort((a,b)=>a.distance-b.distance).slice(0,30);
+  renderWorldState();
+ },e=>console.warn('World map listener:',e)));
+}
+async function openWorld(){
+ $('onlinePanel').hidden=false;$('ov').hidden=true;
+ $('kingdomCreateForm').hidden=true;$('kingdomDashboard').hidden=true;
+ if(!window.KMOnline){worldStatus('خدمة Firebase غير جاهزة. تحقق من إعدادات المشروع.',true);$('kingdomCreateForm').hidden=false;return}
+ worldStatus('جارٍ تحميل مملكتك والعالم المشترك…');
+ try{
+  const state=await window.KMOnline.getWorldState();
+  if(!state.hasKingdom){
+   worldKingdom=null;$('kingdomCreateForm').hidden=false;$('kingdomDashboard').hidden=true;
+   $('kingdomNameInput').value=(window.KMOnline.currentUser?.displayName||'').slice(0,24);
+   worldStatus('لم تُنشأ لك قلعة بعد. اختر اسم مملكتك لتحجز موقعًا دائمًا.');
+   return;
+  }
+  worldKingdom=state.kingdom;worldNearby=state.nearby||[];
+  renderWorldState();startWorldWatchers();
+  worldStatus('أنت داخل العالم الرئيسي. مملكتك محفوظة على الخادم.');
+ }catch(error){console.error('World load failed:',error);worldStatus(error.message||'تعذّر تحميل العالم. تأكد من نشر Cloud Functions وقواعد Firestore.',true)}
+}
+$('onlineOpen').onclick=openWorld;
+$('onlineClose').onclick=()=>{$('onlinePanel').hidden=true;$('ov').hidden=false;stopWorldWatchers()};
+$('createKingdomButton').onclick=async()=>{
+ if(!window.KMOnline){worldStatus('سجّل الدخول أولًا.',true);return}
+ const name=$('kingdomNameInput').value.trim();
+ if(name.length<2){worldStatus('اسم المملكة يجب أن يتكون من حرفين على الأقل.',true);return}
+ const button=$('createKingdomButton');button.disabled=true;worldStatus('جارٍ حجز موقع دائم لقلعتك…');
+ try{
+  const result=await window.KMOnline.createKingdom(name);
+  worldKingdom=result.kingdom;worldNearby=[];renderWorldState();startWorldWatchers();
+  worldStatus(result.created?'تم إنشاء مملكتك وحجز موقعها في العالم!':'وجدنا مملكتك السابقة وأعدنا تحميلها.');
+ }catch(error){console.error(error);worldStatus(error.message||'تعذّر إنشاء المملكة. تأكد من نشر Cloud Functions.',true)}
+ finally{button.disabled=false}
+};
+$('worldBuildings').addEventListener('click',async event=>{
+ const button=event.target.closest('[data-world-upgrade]');if(!button)return;
+ const building=button.dataset.worldUpgrade;button.disabled=true;worldStatus('جارٍ تطوير المبنى…');
+ try{await window.KMOnline.upgradeBuilding(building);worldStatus('تم إرسال التطوير وحفظه على الخادم.')}
+ catch(error){worldStatus(error.message||'تعذّر تطوير المبنى.',true)}
+ finally{button.disabled=false}
+});
+$('worldTraining').addEventListener('click',async event=>{
+ const button=event.target.closest('[data-world-train]');if(!button)return;
+ button.disabled=true;worldStatus('جارٍ تدريب الجنود…');
+ try{await window.KMOnline.trainWorldTroops(button.dataset.worldTrain,5);worldStatus('تم تدريب 5 جنود وحفظ الجيش.')}
+ catch(error){worldStatus(error.message||'الموارد غير كافية للتدريب.',true)}
+ finally{button.disabled=false}
+});
+$('worldPlayers').addEventListener('click',async event=>{
+ const button=event.target.closest('[data-world-attack]');if(!button)return;
+ button.disabled=true;worldStatus('جارٍ تجهيز الحملة وإرسالها…');
+ try{
+  const result=await window.KMOnline.launchWorldAttack(button.dataset.worldAttack);
+  const eta=new Date(result.arrivesAt);
+  worldStatus('انطلقت الحملة العسكرية! موعد الوصول التقريبي: '+eta.toLocaleTimeString('ar-EG'));
+ }catch(error){worldStatus(error.message||'تعذّر إرسال الحملة.',true)}
+ finally{button.disabled=false}
+});
+$('worldRefresh').onclick=async()=>{
+ const button=$('worldRefresh');button.disabled=true;
+ try{
+  const result=await window.KMOnline.refreshWorld();
+  const state=await window.KMOnline.getWorldState();
+  if(state.hasKingdom){worldKingdom=state.kingdom;worldNearby=state.nearby||[];renderWorldState()}
+  worldStatus(result.processed?'تم تحديث العالم وحسم '+result.processed+' حملة.':'العالم محدث. لا توجد حملات وصلت بعد.');
+ }catch(error){worldStatus(error.message||'تعذّر تحديث العالم.',true)}
+ finally{button.disabled=false}
+};
+
 function attachPlayerProfile(){
  if(onlineProfileUnsubscribe){onlineProfileUnsubscribe();onlineProfileUnsubscribe=null}
  if(window.KMOnline&&window.KMOnline.watchProfile)onlineProfileUnsubscribe=window.KMOnline.watchProfile(p=>{SV.coins=Number(p.coins)||0;if(p.reserve&&typeof p.reserve==='object')SV.res=p.reserve;SV.daily=p.dailyClaimDate||SV.daily;save();ui();menu();if(!$('st').hidden)store()},e=>console.warn('Firebase profile:',e));
@@ -671,7 +787,7 @@ function attachPlayerProfile(){
 function enterKingdom(user,mode){
  $('welcome').hidden=true;$('accountForm').hidden=true;$('welcomeChoices').hidden=false;$('ov').hidden=false;bk=1;menu();attachPlayerProfile();
  const playerName=user&&user.displayName?user.displayName:(mode==='guest'?'ضيف':'لاعب');
- $('msg').textContent=mode==='guest'?'مرحبًا بك يا قائد. اختر مرحلة للبدء.':'مرحبًا '+playerName+'، عادت مملكتك إليك.';
+ $('msg').textContent='مرحبًا '+playerName+'، اختر «العالم المفتوح» لإنشاء مملكتك الدائمة.';
 }
 function authErrorText(error){
  const code=error&&error.code||'',known={'auth/invalid-email':'صيغة البريد الإلكتروني غير صحيحة.','auth/user-not-found':'لا يوجد حساب بهذا البريد الإلكتروني.','auth/wrong-password':'كلمة المرور غير صحيحة.','auth/invalid-credential':'البريد الإلكتروني أو كلمة المرور غير صحيحة.','auth/email-already-in-use':'هذا البريد مسجل بالفعل. جرّب تسجيل الدخول.','auth/weak-password':'كلمة المرور قصيرة؛ استخدم 6 أحرف على الأقل.','auth/network-request-failed':'تعذّر الاتصال بالإنترنت. حاول مرة أخرى.','auth/too-many-requests':'محاولات كثيرة. انتظر قليلًا ثم حاول مجددًا.','auth/operation-not-allowed':'فعّل تسجيل الدخول بالبريد الإلكتروني من Firebase Authentication.'};
