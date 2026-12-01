@@ -7,7 +7,7 @@
   <meta name="description" content="كينجسمور — لعبة استراتيجية ثلاثية الأبعاد على خريطة سداسية.">
   <title>كينجسمور — غزو الممالك</title>
   <link rel="icon" type="image/svg+xml" href="assets/icons/kingsmoor.svg">
-  <link rel="stylesheet" href="css/style.css?v=20261201-premium">
+  <link rel="stylesheet" href="css/style.css?v=20261201-treasure-map">
 </head>
 <body>
   <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -24,6 +24,75 @@
     <symbol id="i-gift" viewBox="0 0 24 24"><path d="M3 10h18v11H3zM2 7h20v4H2zM12 7c-5 0-6-5-3-5 2.2 0 3 2.5 3 5Zm0 0c5 0 6-5 3-5-2.2 0-3 2.5-3 5Z" fill="#7dbb9a" stroke="#d8f2df" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 7v14" stroke="#fff" stroke-width="1.2"/></symbol>
     <symbol id="i-chest" viewBox="0 0 24 24"><path d="M3 9h18v11H3zM2 7h20v4H2z" fill="#95622e" stroke="#f0ce85" stroke-width="1.2"/><path d="M10 11h4v4h-4zM12 11V7" fill="#e1b64e" stroke="#ffe9ab" stroke-width="1"/></symbol>
     <symbol id="i-mine" viewBox="0 0 24 24"><path d="M3 20h18M5 20V9l7-6 7 6v11" fill="none" stroke="#d6b36a" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 20v-6a4 4 0 0 1 8 0v6" fill="#252f3a" stroke="#e4c477" stroke-width="1.4"/><path d="m12 7 2 3-2 3-2-3 2-3Z" fill="#f2bd35" stroke="#fff0a8" stroke-width=".8"/><path d="m4 8 4-3m8 0 4 3" stroke="#8f9ba6" stroke-width="1.6" stroke-linecap="round"/></symbol>
+
+    <symbol id="i-money-jar" viewBox="0 0 100 100">
+      <defs>
+        <linearGradient id="jar-clay" x2="0" y2="1"><stop stop-color="#f0c77b"/><stop offset=".38" stop-color="#b97536"/><stop offset="1" stop-color="#633a25"/></linearGradient>
+        <linearGradient id="jar-gold" x2="0" y2="1"><stop stop-color="#fff5bf"/><stop offset=".45" stop-color="#f0c34f"/><stop offset="1" stop-color="#a8661c"/></linearGradient>
+        <linearGradient id="jar-glass" x2="1" y2="1"><stop stop-color="#fff8d8" stop-opacity=".55"/><stop offset=".5" stop-color="#f3c86d" stop-opacity=".08"/><stop offset="1" stop-color="#fff4c4" stop-opacity=".28"/></linearGradient>
+      </defs>
+      <ellipse cx="50" cy="89" rx="34" ry="6" fill="#080d12" opacity=".42"/>
+      <g fill="url(#jar-gold)" stroke="#8c551b" stroke-width="1.5">
+        <ellipse cx="28" cy="29" rx="9" ry="4"/><path d="M19 29v7c0 2 4 4 9 4s9-2 9-4v-7" fill="#c68a2d"/><ellipse cx="28" cy="29" rx="9" ry="4" fill="url(#jar-gold)"/>
+        <ellipse cx="72" cy="27" rx="9" ry="4"/><path d="M63 27v8c0 2 4 4 9 4s9-2 9-4v-8" fill="#c68a2d"/><ellipse cx="72" cy="27" rx="9" ry="4"/>
+        <ellipse cx="40" cy="21" rx="10" ry="4"/><path d="M30 21v7c0 2 4 4 10 4s10-2 10-4v-7" fill="#d69a32"/><ellipse cx="40" cy="21" rx="10" ry="4"/>
+        <ellipse cx="60" cy="20" rx="10" ry="4"/><path d="M50 20v7c0 2 4 4 10 4s10-2 10-4v-7" fill="#c98d2e"/><ellipse cx="60" cy="20" rx="10" ry="4"/>
+      </g>
+      <path d="M36 22h28l-3 10c-1 5 1 9 7 15 7 8 8 20 2 29-5 8-14 11-20 11s-15-3-20-11c-6-9-5-21 2-29 6-6 8-10 7-15Z" fill="url(#jar-clay)" stroke="#f4d18c" stroke-width="2.4"/>
+      <path d="M36 24h28l-2 8H38Z" fill="#563722" stroke="#f2d18a" stroke-width="2"/>
+      <ellipse cx="50" cy="24" rx="14" ry="4.3" fill="#442c1d" stroke="#f9dda0" stroke-width="2"/>
+      <path d="M27 54c4-7 9-10 13-12M24 64c1 10 7 18 16 21" fill="none" stroke="#ffd99a" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+      <path d="M37 47c7 3 19 3 26 0" fill="none" stroke="#f4d18c" stroke-width="1.8" opacity=".65"/>
+      <path d="M38 61c4 3 20 3 24 0" fill="none" stroke="#6b3b22" stroke-width="2" opacity=".45"/>
+      <path d="M50 48v20m-7-10h14" stroke="#ffe8a4" stroke-width="2.1" stroke-linecap="round" opacity=".8"/>
+      <path d="m79 47 2-5m5 13 5-1M17 49l-3-4m-2 13-5-1" stroke="#fff0b5" stroke-width="2.4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-small-treasure" viewBox="0 0 100 100">
+      <defs>
+        <linearGradient id="small-wood" x2="0" y2="1"><stop stop-color="#d39a55"/><stop offset=".5" stop-color="#85502b"/><stop offset="1" stop-color="#4c2b1d"/></linearGradient>
+        <linearGradient id="small-gold" x2="0" y2="1"><stop stop-color="#fff2b0"/><stop offset=".48" stop-color="#e4b54e"/><stop offset="1" stop-color="#98601e"/></linearGradient>
+      </defs>
+      <ellipse cx="50" cy="89" rx="37" ry="6" fill="#080d12" opacity=".42"/>
+      <path d="M22 44 29 20q21-13 42 0l7 24-13 8H35Z" fill="#5b351f" stroke="#e9c47a" stroke-width="2.5"/>
+      <path d="M29 22q21-16 42 0l-4 23H33Z" fill="url(#small-gold)" stroke="#f7dc96" stroke-width="2"/>
+      <path d="M31 27q19-12 38 0" fill="none" stroke="#fff0b7" stroke-width="2" opacity=".8"/>
+      <path d="M20 46h60v34H20Z" fill="url(#small-wood)" stroke="#e5bd75" stroke-width="2.5"/>
+      <path d="M21 57h58M21 69h58" stroke="#3b241b" stroke-width="3" opacity=".65"/>
+      <path d="M27 47v31m46-31v31" stroke="#e7bd72" stroke-width="5"/>
+      <path d="M43 44h14v12H43Z" fill="url(#small-gold)" stroke="#70451f" stroke-width="1.5"/>
+      <path d="M47 48h6v7h-6Z" fill="#49301e"/><circle cx="50" cy="52" r="2" fill="#ffdf82"/>
+      <g fill="url(#small-gold)" stroke="#8f5c1e" stroke-width="1.4">
+        <ellipse cx="35" cy="41" rx="7" ry="3"/><path d="M28 41v5c0 2 3 3 7 3s7-1 7-3v-5" fill="#bd822a"/><ellipse cx="35" cy="41" rx="7" ry="3"/>
+        <ellipse cx="65" cy="39" rx="7" ry="3"/><path d="M58 39v5c0 2 3 3 7 3s7-1 7-3v-5" fill="#bd822a"/><ellipse cx="65" cy="39" rx="7" ry="3"/>
+      </g>
+      <path d="m15 31 4-5m62 1 4 5" stroke="#fff0b4" stroke-width="2.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-overflow-treasure" viewBox="0 0 100 100">
+      <defs>
+        <linearGradient id="big-wood" x2="0" y2="1"><stop stop-color="#e4ad5b"/><stop offset=".44" stop-color="#9a592a"/><stop offset="1" stop-color="#482718"/></linearGradient>
+        <linearGradient id="big-gold" x2="0" y2="1"><stop stop-color="#fff8c6"/><stop offset=".4" stop-color="#ffd75e"/><stop offset="1" stop-color="#b66a16"/></linearGradient>
+        <radialGradient id="big-glow"><stop stop-color="#fff5af" stop-opacity=".9"/><stop offset="1" stop-color="#f6b931" stop-opacity="0"/></radialGradient>
+      </defs>
+      <ellipse cx="50" cy="90" rx="43" ry="6" fill="#080d12" opacity=".46"/>
+      <circle cx="51" cy="42" r="38" fill="url(#big-glow)"/>
+      <path d="m19 39 5-26q26-17 52 0l5 26-15 9H34Z" fill="url(#big-wood)" stroke="#f3ce7b" stroke-width="2.5"/>
+      <path d="M25 15q25-17 50 0l-5 25H30Z" fill="url(#big-gold)" stroke="#fff0b0" stroke-width="2"/>
+      <path d="M32 19q18-12 36 0M30 27q20-10 40 0" fill="none" stroke="#fff8d0" stroke-width="2" opacity=".8"/>
+      <path d="M16 43h68v39H16Z" fill="url(#big-wood)" stroke="#f3cc78" stroke-width="2.7"/>
+      <path d="M18 54h64M18 68h64" stroke="#432719" stroke-width="3" opacity=".7"/>
+      <path d="M26 44v36m48-36v36" stroke="#e9bd6a" stroke-width="6"/>
+      <path d="M43 42h14v16H43Z" fill="url(#big-gold)" stroke="#794a1c" stroke-width="1.7"/><path d="M47 46h6v9h-6Z" fill="#55311c"/><circle cx="50" cy="51" r="2.5" fill="#fff0a0"/>
+      <g fill="url(#big-gold)" stroke="#996018" stroke-width="1.3">
+        <ellipse cx="20" cy="79" rx="10" ry="4"/><path d="M10 79v8c0 3 4 5 10 5s10-2 10-5v-8" fill="#d99a2e"/><ellipse cx="20" cy="79" rx="10" ry="4"/>
+        <ellipse cx="45" cy="83" rx="10" ry="4"/><path d="M35 83v5c0 3 4 5 10 5s10-2 10-5v-5" fill="#c98a24"/><ellipse cx="45" cy="83" rx="10" ry="4"/>
+        <ellipse cx="75" cy="78" rx="10" ry="4"/><path d="M65 78v8c0 3 4 5 10 5s10-2 10-5v-8" fill="#d99a2e"/><ellipse cx="75" cy="78" rx="10" ry="4"/>
+      </g>
+      <g fill="url(#big-gold)" stroke="#8e591a" stroke-width="1.2">
+        <path d="m34 34 8-13 8 13-8 7Z"/><path d="m48 32 8-15 9 15-9 8Z"/>
+        <ellipse cx="31" cy="62" rx="6" ry="3"/><ellipse cx="69" cy="60" rx="6" ry="3"/>
+      </g>
+      <path d="m10 31 4-8 4 8m64-9 4 8 5-4" fill="none" stroke="#fff1af" stroke-width="2.4" stroke-linecap="round"/>
+    </symbol>
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21S3 15 3 9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6-9 12-9 12Z" fill="#d86e77" stroke="#ffd0d2" stroke-width="1.2"/></symbol>
     <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#e8c97f" stroke-width="1.7"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="#e8c97f" stroke-width="1.7"/><path d="m14 10 7-7m-4 0h4v4" fill="none" stroke="#fff0ba" stroke-width="1.7" stroke-linecap="round"/></symbol>
     <symbol id="i-land" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z" fill="#5c9270" stroke="#bfe0c9" stroke-width="1.2"/><path d="M9 3v15m6-12v15" stroke="#d8efdf" stroke-width="1.2"/></symbol>
@@ -91,6 +160,6 @@
     <button id="sb" type="button"><span>العودة للمعركة</span></button>
   </div>
 
-  <script src="js/loader.js?v=20261201-premium"></script>
+  <script src="js/loader.js?v=20261201-treasure-map"></script>
 </body>
 </html>
