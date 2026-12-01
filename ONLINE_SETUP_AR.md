@@ -5,7 +5,7 @@
 ## 1) إعداد Firebase
 1. أنشئ مشروعًا في Firebase Console وأضف Web App.
 2. استبدل القيم REPLACE_ في js/firebase-config.js بإعدادات تطبيق الويب.
-3. فعّل Authentication > Sign-in method > Anonymous.
+3. فعّل Authentication > Sign-in method > Anonymous وEmail/Password.
 4. أنشئ Cloud Firestore.
 5. ثبّت Firebase CLI على الكمبيوتر: npm install -g firebase-tools ثم firebase login.
 6. عدّل .firebaserc وضع معرّف مشروعك الحقيقي.
