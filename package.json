@@ -4,6 +4,6 @@
   "private": true,
   "description": "KINGSMOOR online-ready Three.js strategy game.",
   "scripts": {
-    "check": "node --check js/game.js && node --check js/loader.js && node --check js/firebase-online.js && npm --prefix functions run check"
+    "check": "node --check js/game.js && node --check js/loader.js && node --check js/firebase-online.js && npm --prefix functions run check && node --check js/play-billing.js"
   }
 }

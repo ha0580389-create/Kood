@@ -16,8 +16,11 @@ async function boot() {
     window.KM_SkeletonUtils = SkeletonUtils;
     window.KM_GLTF = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     try {
-      const onlineModule = await import('./firebase-online.js?v=online-20261201');
+      const onlineModule = await import('./firebase-online.js?v=online-20261202');
       window.KMOnline = await onlineModule.initializeKingsmoorOnline(window.KM_FIREBASE_CONFIG || null);
+      if (window.KMOnline && window.KingsmoorAndroid && typeof window.KingsmoorAndroid.onFirebaseReady === 'function') {
+        window.KingsmoorAndroid.onFirebaseReady();
+      }
     } catch (onlineError) {
       console.warn('KINGSMOOR online services are not ready:', onlineError);
       window.KMOnline = null;

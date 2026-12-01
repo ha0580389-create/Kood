@@ -22,6 +22,7 @@ const COIN_PRODUCTS = {
   kingsmoor_coins_550: 550,
   kingsmoor_coins_1500: 1500
 };
+const RESERVE_COIN_COST = { S: 40, A: 55, K: 90 };
 const DIRS = [[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]];
 const key = (q,r) => q + "," + r;
 const dist = (a,b) =>
@@ -102,17 +103,21 @@ function cloneState(s) {
   return {...s,players:[...s.players],gold:[...s.gold],board:s.board.map(t=>({...t})),
     castles:s.castles.map(c=>({...c})),units:s.units.map(u=>({...u}))};
 }
-function applyAction(s,side,a) {
+function applyAction(s,side,a,profile) {
   if(!a||typeof a.type!=="string") throw new HttpsError("invalid-argument","Invalid action.");
   const ownUnit=(id)=>s.units.find(u=>u.id===id&&u.side===side);
   if(a.type==="recruit"){
     const type=a.unitType, st=STATS[type];
     if(!st) throw new HttpsError("invalid-argument","Unknown troop type.");
     if(s.units.filter(u=>u.side===side).length>=s.radius+6) throw new HttpsError("failed-precondition","Army limit reached.");
-    if(s.gold[side]<st.cost) throw new HttpsError("failed-precondition","Not enough battle gold.");
+    if(s.gold[side]>=st.cost) s.gold[side]-=st.cost;
+    else {
+      const walletCost=RESERVE_COIN_COST[type];
+      if(!profile||Number(profile.coins||0)<walletCost) throw new HttpsError("failed-precondition","Not enough battle gold or wallet coins.");
+      profile.coins=Number(profile.coins||0)-walletCost;
+    }
     const p=spawnTile(s,side);
     if(!p) throw new HttpsError("failed-precondition","No free tile for recruitment.");
-    s.gold[side]-=st.cost;
     s.units.push({id:crypto.randomUUID(),side,type,q:p.q,r:p.r,hp:st.hp,maxHp:st.hp,atk:st.atk,mv:st.mv,range:st.range,charge:st.charge,level:1,moved:true,done:true,travel:0});
     return;
   }
@@ -146,8 +151,12 @@ function applyAction(s,side,a) {
     const u=ownUnit(a.unitId),castle=s.castles.find(c=>c.side===side);
     if(!u||u.done||u.level>=3||!castle||dist(u,castle)>1) throw new HttpsError("failed-precondition","Unit cannot be upgraded.");
     const cost=u.level===1?14:28;
-    if(s.gold[side]<cost) throw new HttpsError("failed-precondition","Not enough battle gold.");
-    s.gold[side]-=cost;
+    if(s.gold[side]>=cost) s.gold[side]-=cost;
+    else {
+      const walletCost=cost*4;
+      if(!profile||Number(profile.coins||0)<walletCost) throw new HttpsError("failed-precondition","Not enough battle gold or wallet coins.");
+      profile.coins=Number(profile.coins||0)-walletCost;
+    }
     if(crypto.randomInt(0,100)<(u.level===1?85:60)){
       u.level++;u.maxHp+=3;u.hp=Math.min(u.maxHp,u.hp+4);u.atk++;if(u.level===3)u.mv++;
     }
@@ -207,17 +216,23 @@ exports.joinMatch=onCall(async(req)=>{
 exports.submitMatchAction=onCall(async(req)=>{
   const uid=authUid(req),data=req.data||{},matchId=String(data.matchId||"");
   if(!/^[A-Za-z0-9_-]{10,40}$/.test(matchId)) throw new HttpsError("invalid-argument","Invalid match id.");
-  const ref=db.collection("matches").doc(matchId);
+  const ref=db.collection("matches").doc(matchId),playerRef=profileRef(uid);
   await db.runTransaction(async(tx)=>{
     const snap=await tx.get(ref);
     if(!snap.exists) throw new HttpsError("not-found","Match not found.");
+    const playerSnap=await tx.get(playerRef);
+    const profile=playerSnap.exists?playerSnap.data():{coins:0,reserve:{}};
     const old=snap.data();
     if(old.status!=="active") throw new HttpsError("failed-precondition","Match is not active.");
     const side=old.players.indexOf(uid);
     if(side<0) throw new HttpsError("permission-denied","You are not in this match.");
     if(old.currentSide!==side) throw new HttpsError("failed-precondition","It is not your turn.");
-    const next=cloneState(old);applyAction(next,side,data.action);
+    const previousCoins=Number(profile.coins||0);
+    const next=cloneState(old);applyAction(next,side,data.action,profile);
     next.updatedAt=FieldValue.serverTimestamp();tx.set(ref,next);
+    if(Number(profile.coins||0)!==previousCoins){
+      tx.set(playerRef,{coins:Number(profile.coins||0),updatedAt:FieldValue.serverTimestamp()},{merge:true});
+    }
   });
   return {accepted:true};
 });

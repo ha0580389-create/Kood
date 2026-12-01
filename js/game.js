@@ -29,6 +29,7 @@ setBg();const colorScheme=matchMedia('(prefers-color-scheme: dark)');if(colorSch
 const mk3=(o)=>new THREE.MeshBasicMaterial(Object.assign({transparent:true,opacity:.5,depthWrite:false},o));
 const mats={mv:mk3({color:0x35c8ff}),at:mk3({color:0xff3b30,opacity:.7}),se:mk3({color:0xffffff,opacity:.55})};
 let world,tiles,units,castles,G,turn,sel,busy,over,diff=1,R=5,lvl=0,SV={coins:0,cl:0,perks:{},res:{},daily:''},mines=[],villageGroups=[],sh=3;
+let onlineMode=false,onlineSide=0,onlineMatchId=null,onlineRoomCode='',onlineBoardOverride=null,onlineRenderKey=null,onlineUnsubscribe=null,onlineProfileUnsubscribe=null,onlineActionPending=false;
 const REAL_ASSETS={ready:false,models:{},geometries:new Set(),materials:new Set()};
 try{const old=JSON.parse(localStorage.getItem('km')||'{}');if(old&&typeof old==='object'){SV.coins=Math.max(0,Math.min(999999,Number(old.coins)||0));SV.cl=Math.max(0,Math.min(100,Number(old.cl)||0));SV.perks=old.perks&&typeof old.perks==='object'?old.perks:{};SV.res=old.res&&typeof old.res==='object'?old.res:{};SV.daily=typeof old.daily==='string'?old.daily:''}}catch(e){try{localStorage.removeItem('km')}catch(_){}}
 SV.perks=SV.perks&&typeof SV.perks==='object'?SV.perks:{};SV.res=SV.res&&typeof SV.res==='object'?SV.res:{};for(const k of ['gold','smith','guard','vip'])SV.perks[k]=SV.perks[k]?1:0;for(const k of Object.keys(T))SV.res[k]=Math.max(0,Math.min(99,Math.floor(Number(SV.res[k])||0)));
@@ -280,7 +281,7 @@ const MODELS={
  }
 };
 let bk=1,shopUnlockAt=performance.now()+2200;
-function deploy(){let n=0;for(const t of['K','A','S'])for(let i=SV.res[t]||0;i>0&&n<5;i--){if(!spawn(0,t,1))return;n++;const g=units[units.length-1];g.res=1;g.done=g.moved=false;shade(g)}}
+function deploy(){if(onlineMode)return;let n=0;for(const t of['K','A','S'])for(let i=SV.res[t]||0;i>0&&n<5;i--){if(!spawn(0,t,1))return;n++;const g=units[units.length-1];g.res=1;g.done=g.moved=false;shade(g)}}
 const T0=(q,r)=>tiles.get(K(q,r)),hgt=(q,r)=>H[T0(q,r).ty];
 const unitAt=(q,r)=>units.find(u=>u.q==q&&u.r==r),castleAt=(q,r)=>castles.find(c=>c.q==q&&c.r==r);
 const free=(q,r,u=null)=>{const t=T0(q,r);return t&&t.ty!='m'&&(!t.mine||u&&u.t==='K')&&!unitAt(q,r)&&!castleAt(q,r)};
@@ -298,7 +299,9 @@ function showMinePreview(tile){const panel=$('minePreview');if(!panel)return;con
 $('minePreviewClose').onclick=()=>$('minePreview').hidden=true;
 const tw=(ms,f)=>new Promise(res=>{const t0=performance.now();(function s(n){const k=Math.min(1,(n-t0)/ms),ease=k*k*(3-2*k);sh=2;f(ease);k<1?requestAnimationFrame(s):res()})(t0)});
 
-function gen(){for(;;){const t=new Map();
+function gen(){
+ if(onlineBoardOverride){const remote=new Map();for(const cell of onlineBoardOverride)remote.set(K(cell.q,cell.r),{q:cell.q,r:cell.r,ty:cell.type,mine:!!cell.mine,own:cell.owner==null?null:cell.owner,mineOwner:cell.mineOwner==null?null:cell.mineOwner});return remote}
+ for(;;){const t=new Map();
  for(let q=-R;q<=R;q++)for(let r=-R;r<=R;r++){if(Math.abs(q+r)>R||t.has(K(q,r)))continue;const x=Math.random(),ty=x<.09?'m':x<.27?'f':'g';
   t.set(K(q,r),{q,r,ty});t.set(K(-q,-r),{q:-q,r:-r,ty})}
  for(const v of t.values()){const a={q:1-R,r:R-2},b={q:R-1,r:2-R};if(dist(v,a)<=1||dist(v,b)<=1)v.ty='g'}
@@ -608,17 +611,17 @@ function show(){ui();for(const t of tiles.values())t.ov.visible=false;for(const 
 function select(u){if(!T0(u.q,u.r)?.mine)$('minePreview').hidden=true;const mv=u.moved?new Map():reach(u);mv.delete(K(u.q,u.r));const t=tg(u,u.q,u.r);
  if(u.moved&&!t.length){u.done=true;shade(u);sel=null;show();return}
  sel={u,mv,tg:t};msg(`${u.n} · ${u.hp}/${u.mx} صحة`);show()}
-function click(q,r){if(busy||over||turn)return;const u=unitAt(q,r),tile=T0(q,r);
+function click(q,r){if(busy||over||turn||onlineActionPending)return;const u=unitAt(q,r),tile=T0(q,r);
  if(sel){const f=sel.tg.find(x=>x.q==q&&x.r==r),a=sel.u;
-  if(f){busy=true;sel=null;show();hit(a,f).then(()=>{busy=false;ui()});return}
-  if(sel.mv.has(K(q,r))){busy=true;sel=null;show();go(a,q,r).then(()=>{busy=false;a.moved=true;select(a)});return}}
- if(tile&&tile.mine){showMinePreview(tile);return}
- if(u&&!u.s&&!u.done){select(u);if(tile&&tile.mine)showMinePreview(tile)}else if(tile&&tile.mine)showMinePreview(tile);else{sel=null;show()}}
-const upc=u=>u.lv<2?14:28,upCoinCost=u=>upc(u)*4,upp=u=>(u.lv<2?85:60)+(SV.perks.smith?15:0),canUp=u=>u&&!u.s&&!u.done&&u.lv<3&&dist(u,castles[0])<=1&&(G[0]>=upc(u)||SV.coins>=upCoinCost(u));
+  if(f){if(onlineMode){submitOnlineAction({type:'attack',unitId:a.id,targetId:f.id});return}busy=true;sel=null;show();hit(a,f).then(()=>{busy=false;ui()});return}
+  if(sel.mv.has(K(q,r))){if(onlineMode){submitOnlineAction({type:'move',unitId:a.id,q,r});return}busy=true;sel=null;show();go(a,q,r).then(()=>{busy=false;a.moved=true;select(a)});return}}
+ if(tile&&tile.mine&&(!u||u.t!=='K')){showMinePreview(tile);return}
+ if(u&&(onlineMode?u.s===onlineSide:!u.s)&&!u.done){select(u);if(tile&&tile.mine)showMinePreview(tile)}else if(tile&&tile.mine)showMinePreview(tile);else{sel=null;show()}}
+const upc=u=>u.lv<2?14:28,upCoinCost=u=>upc(u)*4,upp=u=>(u.lv<2?85:60)+(SV.perks.smith?15:0),canUp=u=>u&&(onlineMode?u.s===onlineSide:!u.s)&&!u.done&&u.lv<3&&dist(u,castles[onlineMode?onlineSide:0])<=1&&(G[onlineMode?onlineSide:0]>=upc(u)||SV.coins>=upCoinCost(u));
 function ui(){
- $('battleGold').textContent=`${G?G[0]:0}`;$('walletCoins').textContent=Number(SV.coins||0).toLocaleString('en-US');$('landPct').textContent=`${pct(0)}%`;
- $('gold').title=`ذهب المعركة ${G?G[0]:0} · رصيد العملات ${SV.coins||0} · دخل الجولة ${G?inc(0):0}`;
- $('rb').querySelectorAll('button').forEach(b=>{const k=b.dataset.t,goldOk=!!G&&G[0]>=T[k].cost,coinOk=SV.coins>=RECRUIT_COIN_COST[k],stockOk=Number(SV.res[k]||0)>0;b.disabled=busy||over||turn||(!goldOk&&!coinOk&&!stockOk);const stockLabel=b.querySelector('.unit-stock');if(stockLabel)stockLabel.textContent=`المخزون ${SV.res[k]||0}`;b.title=`${T[k].n} · ${T[k].cost} ذهب معركة أو ${RECRUIT_COIN_COST[k]} عملة متجر · مخزونك ${SV.res[k]||0}`;b.setAttribute('aria-label',b.title)});$('et').disabled=busy||over||turn;const su=sel&&sel.u,up=$('up');up.disabled=busy||over||turn||!canUp(su);up.innerHTML=`${icon('hammer')}<span>${su&&su.lv<3?`ترقية ${upc(su)}`:'تطوير'}</span>`;up.title=su&&su.lv<3?`التكلفة: ${upc(su)} ذهب معركة أو ${upCoinCost(su)} عملة متجر · نجاح ${upp(su)}%`:'اختر جنديًا قريبًا من القلعة';
+ const side=onlineMode?onlineSide:0;$('battleGold').textContent=`${G?G[side]:0}`;$('walletCoins').textContent=Number(SV.coins||0).toLocaleString('en-US');$('landPct').textContent=`${pct(side)}%`;
+ $('gold').title=`ذهب المعركة ${G?G[side]:0} · رصيد العملات ${SV.coins||0} · دخل الجولة ${G?inc(side):0}`;
+ $('rb').querySelectorAll('button').forEach(b=>{const k=b.dataset.t,goldOk=!!G&&G[side]>=T[k].cost,coinOk=SV.coins>=RECRUIT_COIN_COST[k],stockOk=!onlineMode&&Number(SV.res[k]||0)>0;b.disabled=busy||over||turn||onlineActionPending||(!goldOk&&!coinOk&&!stockOk);const stockLabel=b.querySelector('.unit-stock');if(stockLabel)stockLabel.textContent=`المخزون ${SV.res[k]||0}`;b.title=`${T[k].n} · ${T[k].cost} ذهب معركة أو ${RECRUIT_COIN_COST[k]} عملة متجر · مخزونك ${SV.res[k]||0}`;b.setAttribute('aria-label',b.title)});$('et').disabled=busy||over||turn;const su=sel&&sel.u,up=$('up');up.disabled=busy||over||turn||!canUp(su);up.innerHTML=`${icon('hammer')}<span>${su&&su.lv<3?`ترقية ${upc(su)}`:'تطوير'}</span>`;up.title=su&&su.lv<3?`التكلفة: ${upc(su)} ذهب معركة أو ${upCoinCost(su)} عملة متجر · نجاح ${upp(su)}%`:'اختر جنديًا قريبًا من القلعة';
  }
 function finish(win){const L=LV[lvl];let p='سقطت قلعتك. أعد تنظيم جيشك وحاول من جديد.';
  if(win){const first=lvl>=SV.cl,rw=first?20+3*lvl:8+(lvl/5|0),total=rw+(SV.perks.vip?5:0);SV.coins+=total;if(first)SV.cl=Math.min(LV.length,lvl+1);save();p=`انتصار! +${total} عملة${lvl===LV.length-1?' · أكملت غزو الممالك':''}`}
@@ -626,7 +629,7 @@ function finish(win){const L=LV[lvl];let p='سقطت قلعتك. أعد تنظي
 function newGame(){if(world){scene.remove(world);const sharedMaterials=new Set([TM,FM,SM,RM,...Object.values(terrainMaterials),...Object.values(mats),...REAL_ASSETS.materials]),battleMaterials=new Set();world.traverse(e=>{if(e.geometry&&!e.geometry.userData.keep&&!REAL_ASSETS.geometries.has(e.geometry))e.geometry.dispose();const ms=Array.isArray(e.material)?e.material:[e.material];for(const m of ms)if(m&&!m.userData.keep&&!sharedMaterials.has(m))battleMaterials.add(m)});battleMaterials.forEach(m=>m.dispose())}world=new THREE.Group();world.scale.setScalar(1.0);scene.add(world);
  const wt=new THREE.Mesh(new THREE.CircleGeometry(140,48),new THREE.MeshStandardMaterial({color:0x68725d,roughness:.96,metalness:0}));wt.rotation.x=-Math.PI/2;wt.position.y=-.08;wt.receiveShadow=true;wt.matrixAutoUpdate=false;wt.updateMatrix();world.add(wt);sh=3;{const b=R*2.45;Object.assign(sun.shadow.camera,{left:-b,right:b,top:b,bottom:-b});sun.shadow.camera.updateProjectionMatrix()}
  Object.assign(C,LV[lvl].c||{},{g:0x9ed36c,f:0x7eaf5b,m:0xc0b9a9});tiles=gen();units=[];castles=[];G=[LV[lvl].g+(SV.perks.gold?15:0)+(SV.perks.vip?12:0),LV[lvl].e];turn=0;sel=null;busy=false;over=false;
- buildMap();mkCastle(0,1-R,R-2);mkCastle(1,R-1,2-R);buildVillage();rad=18.5+(R-11)*1.8;cam(true);claim(0,castles[0].q,castles[0].r,2);claim(1,castles[1].q,castles[1].r,2);deploy();if(SV.perks.guard&&spawn(0,'S',1)){const g=units[units.length-1];g.done=g.moved=false;shade(g);G[0]+=10}msg(`${LV[lvl].n} · ${LV[lvl].o}`);ui()}
+ buildMap();mkCastle(0,1-R,R-2);mkCastle(1,R-1,2-R);buildVillage();rad=18.5+(R-11)*1.8;cam(true);if(!onlineMode){claim(0,castles[0].q,castles[0].r,2);claim(1,castles[1].q,castles[1].r,2);deploy();if(SV.perks.guard&&spawn(0,'S',1)){const g=units[units.length-1];g.done=g.moved=false;shade(g);G[0]+=10}}msg(`${LV[lvl].n} · ${LV[lvl].o}`);ui()}
 
 const RECRUIT_ICONS={
  S:`<svg viewBox="0 0 128 128" role="img" aria-label="الجنود"><use href="#i-unit-soldier"/></svg>`,
@@ -635,8 +638,34 @@ const RECRUIT_ICONS={
 };
 for(const k of['S','A','K']){const b=document.createElement('button');b.dataset.t=k;b.className='recruit-btn';b.title=`${T[k].n} · ${T[k].cost} ذهب معركة أو ${RECRUIT_COIN_COST[k]} عملة متجر`;b.setAttribute('aria-label',b.title);const roles={S:'مشاة · قتال قريب',A:'رماية · هجوم بعيد',K:'فرسان · اندفاع سريع'};
  b.innerHTML=`<span class="unit-heading"><b class="unit-name">${k==='S'?'الجنود':k==='A'?'النبال':'الفرسان'}</b><small class="unit-role">${roles[k]}</small></span><span class="unit-mark">${RECRUIT_ICONS[k]}</span><span class="unit-info"><span class="unit-cost-row"><span class="unit-cost">${icon('gold')}${T[k].cost} ذهب</span><span class="unit-wallet-cost">${icon('coin')}${RECRUIT_COIN_COST[k]}</span></span><span class="unit-stat">${icon('heart')}${T[k].hp} صحة <i></i> ${icon('target')}${T[k].atk} هجوم</span><span class="unit-stock">المخزون ${SV.res[k]||0}</span></span>`;
- b.onclick=()=>{if(busy||over||turn)return;if(spawn(0,k)){msg(lastRecruitPayment==='coins'?'تم التجنيد باستخدام عملات المتجر':lastRecruitPayment==='reserve'?'تم التجنيد من مخزونك الملكي':'تم التجنيد باستخدام ذهب المعركة');ui()}else msg('لا توجد مساحة أو رصيد كافٍ للتجنيد')};$('rb').appendChild(b)}
-$('et').onclick=async()=>{if(busy||over||turn)return;sel=null;show();turn=1;busy=true;ui();await ai()};
+ b.onclick=()=>{if(busy||over||turn||onlineActionPending)return;if(onlineMode){submitOnlineAction({type:'recruit',unitType:k});return}if(spawn(0,k)){msg(lastRecruitPayment==='coins'?'تم التجنيد باستخدام عملات المتجر':lastRecruitPayment==='reserve'?'تم التجنيد من مخزونك الملكي':'تم التجنيد باستخدام ذهب المعركة');ui()}else msg('لا توجد مساحة أو رصيد كافٍ للتجنيد')};$('rb').appendChild(b)}
+$('et').onclick=async()=>{if(busy||over||turn||onlineActionPending)return;if(onlineMode){submitOnlineAction({type:'endTurn'});return}sel=null;show();turn=1;busy=true;ui();await ai()};
+function onlineStatus(message,error=false){const el=$('onlineStatus');if(el){el.textContent=message;el.style.color=error?'#f1a1a1':''}}
+function applyOnlineSnapshot(s){
+ if(!onlineMode||!s)return;const side=Array.isArray(s.players)?s.players.indexOf(window.KMOnline.uid):-1;if(side<0){onlineStatus('هذا الحساب ليس لاعبًا في الغرفة.',true);return}onlineSide=side;
+ const key=String(s.matchId)+':'+String(s.radius)+':'+String(s.level);
+ if(key!==onlineRenderKey){onlineBoardOverride=s.board||[];lvl=Number(s.level)||0;diff=0;R=Number(s.radius)||13;newGame();onlineBoardOverride=null;onlineRenderKey=key}
+ for(const rt of s.board||[]){const t=T0(rt.q,rt.r);if(!t)continue;t.own=rt.owner==null?null:rt.owner;t.mineOwner=rt.mineOwner==null?null:rt.mineOwner;if(t.mine)paint(t);tint(t)}
+ for(const rc of s.castles||[]){const c=castles.find(x=>x.s===rc.side);if(c){c.id=rc.id;c.hp=rc.hp;c.mx=rc.maxHp||24;setBar(c)}}
+ const remote=new Map((s.units||[]).map(u=>[u.id,u]));
+ for(const u of [...units])if(!remote.has(u.id)){world.remove(u.o);units.splice(units.indexOf(u),1)}
+ for(const r of remote.values()){let u=units.find(x=>x.id===r.id);if(!u){u=mkUnit(r.side,r.type,r.q,r.r);u.id=r.id;units.push(u)}u.s=r.side;u.t=r.type;u.q=r.q;u.r=r.r;u.hp=r.hp;u.mx=r.maxHp;u.atk=r.atk;u.mv=r.mv;u.rg=r.range;u.ch=r.charge||0;u.trav=r.travel||0;u.lv=r.level||1;u.moved=!!r.moved;u.done=!!r.done;u.o.position.copy(pos(u.q,u.r,hgt(u.q,u.r)));u.o.scale.setScalar(1+.14*Math.max(0,u.lv-1));setBar(u);shade(u)}
+ if(Array.isArray(s.gold))G=s.gold.slice();turn=s.status==='active'&&s.currentSide===onlineSide?0:1;over=s.status==='finished';busy=false;onlineActionPending=false;sel=null;
+ if(s.status==='waiting'){$('onlinePanel').hidden=false;$('ov').hidden=true;$('onlineCodeBox').hidden=false;$('onlineCode').textContent=s.code||onlineRoomCode||'-------';onlineStatus('أرسل كود الغرفة لصديقك حتى ينضم.');msg('في انتظار اللاعب الثاني…')}
+ else if(s.status==='active'){$('onlinePanel').hidden=true;$('ov').hidden=true;$('onlineCodeBox').hidden=true;msg(turn===0?'دورك الآن':'دور الخصم الآن')}
+ else if(s.status==='finished'){$('onlinePanel').hidden=true;$('ov').hidden=true;msg(s.winnerSide===onlineSide?'انتصرت في المعركة!':'انتهت المباراة لصالح الخصم.');onlineStatus(s.winnerSide===onlineSide?'انتصار!':'انتهت المباراة.')}
+ ui();
+}
+async function submitOnlineAction(action){if(!onlineMode||!onlineMatchId||!window.KMOnline||onlineActionPending)return;onlineActionPending=true;busy=true;ui();msg('جارٍ إرسال الحركة إلى السيرفر…');try{await window.KMOnline.submitAction(onlineMatchId,action)}catch(e){console.error(e);msg(e.message||'رفض الخادم الحركة.');onlineStatus(e.message||'رفض الخادم الحركة.',true)}finally{onlineActionPending=false;busy=false;ui()}}
+async function startOnlineMatch(result){if(!window.KMOnline||!result||!result.matchId)throw new Error('خدمة Firebase غير جاهزة.');if(onlineUnsubscribe){onlineUnsubscribe();onlineUnsubscribe=null}onlineMode=true;onlineMatchId=result.matchId;onlineRoomCode=result.code||'';onlineRenderKey=null;$('onlinePanel').hidden=false;$('ov').hidden=true;$('onlineCodeBox').hidden=false;$('onlineCode').textContent=onlineRoomCode||'-------';onlineStatus('جارٍ الاتصال بالغرفة…');onlineUnsubscribe=window.KMOnline.watchMatch(onlineMatchId,s=>{if(!s){onlineStatus('الغرفة غير موجودة أو تم حذفها.',true);return}applyOnlineSnapshot(s)},e=>{console.error(e);onlineStatus('تعذّر استقبال المباراة من Firebase.',true)})}
+$('onlineOpen').onclick=()=>{$('onlinePanel').hidden=false;$('ov').hidden=true;onlineStatus(window.KMOnline?'أنشئ غرفة أو أدخل كود صديقك.':'أكمل إعداد Firebase في js/firebase-config.js أولًا.',!window.KMOnline)};
+$('onlineClose').onclick=()=>{$('onlinePanel').hidden=true;if(!onlineMode)$('ov').hidden=false};
+$('createOnlineMatch').onclick=async()=>{if(!window.KMOnline){onlineStatus('إعداد Firebase غير مكتمل.',true);return}const b=$('createOnlineMatch');b.disabled=true;onlineStatus('جارٍ إنشاء الغرفة…');try{await startOnlineMatch(await window.KMOnline.createMatch())}catch(e){console.error(e);onlineStatus(e.message||'تعذّر إنشاء الغرفة.',true)}finally{b.disabled=false}};
+$('joinOnlineMatch').onclick=async()=>{if(!window.KMOnline){onlineStatus('إعداد Firebase غير مكتمل.',true);return}const code=$('joinOnlineCode').value.trim().toUpperCase();if(!/^[A-Z0-9]{5,7}$/.test(code)){onlineStatus('أدخل كود الغرفة الصحيح.',true);return}const b=$('joinOnlineMatch');b.disabled=true;onlineStatus('جارٍ الانضمام…');try{await startOnlineMatch(await window.KMOnline.joinMatch(code))}catch(e){console.error(e);onlineStatus(e.message||'تعذّر الانضمام.',true)}finally{b.disabled=false}};
+$('copyOnlineCode').onclick=async()=>{try{await navigator.clipboard.writeText($('onlineCode').textContent);onlineStatus('تم نسخ كود الغرفة.')}catch(e){onlineStatus('حدد الكود وانسخه يدويًا.')}};
+$('leaveOnline').onclick=()=>{if(onlineUnsubscribe){onlineUnsubscribe();onlineUnsubscribe=null}onlineMode=false;onlineSide=0;onlineMatchId=null;onlineRoomCode='';onlineRenderKey=null;onlineBoardOverride=null;onlineActionPending=false;over=false;turn=0;sel=null;$('onlinePanel').hidden=true;$('onlineCodeBox').hidden=true;$('ov').hidden=false;newGame();menu()};
+if(window.KMOnline&&window.KMOnline.watchProfile)onlineProfileUnsubscribe=window.KMOnline.watchProfile(p=>{SV.coins=Number(p.coins)||0;if(p.reserve&&typeof p.reserve==='object')SV.res=p.reserve;SV.daily=p.dailyClaimDate||SV.daily;save();ui();if(!$('st').hidden)store()},e=>console.warn('Firebase profile:',e));
+
 const recruitToggle=$('recruitToggle'),botPanel=$('bot');
 const setRecruitOpen=open=>{
  botPanel.classList.toggle('recruiter-collapsed',!open);
@@ -662,26 +691,26 @@ function store(){
  const day=dayStamp(),claimed=SV.daily===day,db=document.createElement('button');
  db.className='daily-gift-card';db.disabled=claimed;
  db.innerHTML=`<span class="card-icon">${icon('chest')}</span><span class="daily-copy"><strong>${claimed?'تم استلام هدية اليوم':'هدية مجانية لمملكتك!'}</strong><small>${claimed?'عد غدًا للحصول على هدية جديدة':'احصل على مكافأتك اليومية'}</small></span><b class="daily-claim">${claimed?'تم الاستلام':'+35'} ${icon('coin')}</b>`;
- db.onclick=()=>{if(SV.daily===dayStamp())return;SV.daily=dayStamp();SV.coins+=35;save();store();ui();$('sn').textContent='تمت إضافة 35 عملة إلى رصيدك.'};daily.appendChild(db);
+ db.onclick=async()=>{if(onlineMode&&window.KMOnline){db.disabled=true;try{await window.KMOnline.claimDailyReward();$('sn').textContent='تم إرسال طلب الهدية إلى الخادم.'}catch(e){$('sn').textContent=e.message||'تعذّر استلام الهدية الآن.'}finally{store()}return}if(SV.daily===dayStamp())return;SV.daily=dayStamp();SV.coins+=35;save();store();ui();$('sn').textContent='تمت إضافة 35 عملة إلى رصيدك.'};daily.appendChild(db);
  PK.forEach(([amount,name],i)=>{
   const x=document.createElement('button'),art=['money-jar','small-treasure','overflow-treasure'][i];
-  const details=['صندوق البداية · عملية شراء محاكاة','صندوق الحرب · عملية شراء وهمية','خزانة الملك · عملية شراء وهمية'][i];
-  x.className=`coin-pack coin-pack--${i+1}`;x.setAttribute('aria-label',`${amount} قطعة نقدية · ${name} · عرض توضيحي`);
-  x.innerHTML=`<span class="card-icon">${icon(art)}</span><span class="pack-copy"><strong>${amount.toLocaleString('en-US')} قطعة نقدية</strong><small>${details}</small></span><b class="pack-demo">عرض توضيحي</b>`;
-  x.onclick=()=>{SV.coins+=amount;save();store();ui();$('sn').textContent=`تمت إضافة ${amount.toLocaleString('en-US')} عملة تجريبية إلى رصيدك.`};a.appendChild(x);
+  const productIds=['kingsmoor_coins_100','kingsmoor_coins_550','kingsmoor_coins_1500'];const details=['100 عملة · شراء من Google Play','550 عملة · شراء من Google Play','1500 عملة · شراء من Google Play'][i];const displayedPrice=window.KMPlayBilling&&window.KMPlayBilling.prices?window.KMPlayBilling.prices[productIds[i]]:'Google Play';
+  x.className=`coin-pack coin-pack--${i+1}`;x.dataset.playProduct=productIds[i];x.setAttribute('aria-label',`${amount} قطعة نقدية · ${name} · Google Play`);
+  x.innerHTML=`<span class="card-icon">${icon(art)}</span><span class="pack-copy"><strong>${amount.toLocaleString('en-US')} قطعة نقدية</strong><small>${details}</small></span><b class="pack-demo">${displayedPrice||'Google Play'}</b>`;
+  x.onclick=()=>{if(window.KMPlayBilling)window.KMPlayBilling.purchase(productIds[i]);else $('sn').textContent='الشراء الحقيقي يحتاج APK أندرويد مدمجًا مع Google Play Billing.'};a.appendChild(x);
  });
  const unitRoles={S:'مشاة · قتال قريب',A:'رماية · هجوم بعيد',K:'فرسان · اندفاع سريع'};
  const unitArts={S:'unit-soldier',A:'unit-archer',K:'unit-cavalry'};
  SO.forEach(([k,c])=>{
   const x=document.createElement('button');x.className=`unit-store-card unit-store-card--${k}`;
-  x.disabled=SV.coins<c;x.setAttribute('aria-label',`شراء ${T[k].n} مقابل ${c} عملة متجر`);
+  x.disabled=onlineMode||SV.coins<c;x.setAttribute('aria-label',`شراء ${T[k].n} مقابل ${c} عملة متجر`);
   x.innerHTML=`<span class="unit-store-art">${icon(unitArts[k])}</span><span class="unit-store-copy"><strong>${k==='S'?'الجنود':k==='A'?'النبال':'الفرسان'}</strong><small>${unitRoles[k]}</small><span class="unit-store-stats"><i>${icon('heart')}${T[k].hp} صحة</i><i>${icon('target')}${T[k].atk} هجوم</i></span></span><b class="unit-store-price">${c}<small>عملة معدنية</small><small>المخزون: ${SV.res[k]||0}</small></b>`;
-  x.onclick=()=>{if(SV.coins<c)return;SV.coins-=c;SV.res[k]=(SV.res[k]||0)+1;save();store();ui();$('sn').textContent=`تمت إضافة ${T[k].n} إلى مخزونك الملكي.`};sd.appendChild(x);
+  x.onclick=()=>{if(onlineMode){$('sn').textContent='في الأونلاين استخدم زر التجنيد؛ سيخصم الخادم الرصيد بعد التحقق.';return}if(SV.coins<c)return;SV.coins-=c;SV.res[k]=(SV.res[k]||0)+1;save();store();ui();$('sn').textContent=`تمت إضافة ${T[k].n} إلى مخزونك الملكي.`};sd.appendChild(x);
  });
  ui();
 }
 menu();
-$('up').onclick=()=>{const u=sel&&sel.u;if(busy||over||turn||!canUp(u))return;const c=upc(u),walletCost=upCoinCost(u),ok=Math.random()<upp(u)/100;let paid='gold';if(G[0]>=c)G[0]-=c;else{SV.coins-=walletCost;paid='coins';save()}
+$('up').onclick=()=>{const u=sel&&sel.u;if(busy||over||turn||onlineActionPending||!canUp(u))return;if(onlineMode){submitOnlineAction({type:'upgrade',unitId:u.id});return}const c=upc(u),walletCost=upCoinCost(u),ok=Math.random()<upp(u)/100;let paid='gold';if(G[0]>=c)G[0]-=c;else{SV.coins-=walletCost;paid='coins';save()}
  if(ok){u.lv++;u.mx+=3;u.hp=Math.min(u.mx,u.hp+4);u.atk++;if(u.lv==3)u.mv++;u.o.scale.setScalar(1+.14*(u.lv-1));setBar(u);flash(u);msg(`تم تطوير ${u.n} إلى المستوى ${u.lv}`)}
  else msg(`فشلت الترقية · خُصم ${paid==='gold'?c+' ذهب معركة':walletCost+' عملة متجر'}`);
  u.done=u.moved=true;shade(u);sel=null;show()};

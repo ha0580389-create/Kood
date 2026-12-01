@@ -4,3 +4,8 @@ node_modules/
 *.log
 .vscode/
 .idea/
+
+.firebase/
+functions/node_modules/
+functions/.env.*
+!functions/.env.example
