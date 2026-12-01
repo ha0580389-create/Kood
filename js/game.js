@@ -103,9 +103,14 @@ function makeMountainGeometry(){
  const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  const palette=[0x535d62,0x667176,0x788184,0x8c9290,0xa6aaa2,0x6b655d,0x97958b];
  const light=new THREE.Vector3(-.45,.86,.28).normalize();
- const tri=(a,b,c,altitude)=>{
-  const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),C=new THREE.Vector3(...c);
-  const normal=B.clone().sub(A).cross(C.clone().sub(A)).normalize();
+ const tri=(a,b,c,altitude,ox=0,oz=0)=>{
+  let A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),C=new THREE.Vector3(...c);
+  let normal=B.clone().sub(A).cross(C.clone().sub(A)).normalize();
+  const center=new THREE.Vector3((A.x+B.x+C.x)/3,0,(A.z+B.z+C.z)/3);
+  if(normal.x*(center.x-ox)+normal.z*(center.z-oz)<0){
+   const swap=b;b=c;c=swap;B=new THREE.Vector3(...b);C=new THREE.Vector3(...c);
+   normal=B.clone().sub(A).cross(C.clone().sub(A)).normalize();
+  }
   const tone=palette[Math.min(palette.length-1,Math.max(0,Math.floor(altitude*palette.length)))];
   const col=new THREE.Color(tone);
   const shade=.78+Math.max(0,normal.dot(light))*.22+(rnd()-.5)*.13;
@@ -129,12 +134,12 @@ function makeMountainGeometry(){
    const low=rings[k],high=rings[k+1],alt=.15+k*.23;
    for(let i=0;i<sides;i++){
     const n=(i+1)%sides;
-    if(rnd()>.5){tri(low[i],low[n],high[i],alt);tri(low[n],high[n],high[i],alt+.05)}
-    else{tri(low[i],low[n],high[n],alt);tri(low[i],high[n],high[i],alt+.04)}
+    if(rnd()>.5){tri(low[i],low[n],high[i],alt,cx,cz);tri(low[n],high[n],high[i],alt+.05,cx,cz)}
+    else{tri(low[i],low[n],high[n],alt,cx,cz);tri(low[i],high[n],high[i],alt+.04,cx,cz)}
    }
   }
   const top=[cx+(rnd()-.5)*r*.12,h,cz+(rnd()-.5)*r*.12],last=rings[rings.length-1];
-  for(let i=0;i<sides;i++)tri(last[i],last[(i+1)%sides],top,.78+rnd()*.2);
+  for(let i=0;i<sides;i++)tri(last[i],last[(i+1)%sides],top,.78+rnd()*.2,cx,cz);
  };
  peak(-.03,.02,.53,1.18,8,.18);
  peak(-.34,.22,.34,.76,7,.62);
