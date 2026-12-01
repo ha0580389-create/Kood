@@ -171,33 +171,112 @@ function merge(parts,o,u){const by=new Map();for(const[g,m,x]of parts){const c=g
  for(const[m,gs]of by){const P=[],N=[],I=[];let off=0;for(const g of gs){P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);const ix=g.index.array;for(let i=0;i<ix.length;i++)I.push(ix[i]+off);off+=g.attributes.position.count;g.dispose()}
   const B=new THREE.BufferGeometry();B.setAttribute('position',new THREE.Float32BufferAttribute(P,3));B.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));B.setIndex(I);const e=new THREE.Mesh(B,m);e.castShadow=true;e.userData.u=u;o.add(e)}sh=3}
 const _B=(w,h,d)=>new THREE.BoxGeometry(w,h,d),_Y=(a,b,h,n=18)=>new THREE.CylinderGeometry(a,b,h,n),_S=(r,pc)=>new THREE.SphereGeometry(r,24,16,0,6.283,0,pc||3.1416),_C=(r,h,n=16)=>new THREE.ConeGeometry(r,h,n);
+const ARCHER_CLOTH=new THREE.MeshStandardMaterial({color:0x526f48,roughness:.92});
+const ARCHER_LEATHER=new THREE.MeshStandardMaterial({color:0x765034,roughness:.9});
 const MODELS={
-S:({add,m,sk,st,wd,dk,gd})=>{
- [-1,1].forEach(z=>{add(_Y(.06,.07,.1),dk,.05,0,z*.08);add(_Y(.055,.065,.2),st,.2,0,z*.08);add(_S(.08),st,.28,.02,z*.08,0,1,.8,1);add(_S(.075),st,.7,0,z*.2,0,1,.75,1);add(_Y(.04,.035,.22),st,.54,0,z*.21)});
- add(_Y(.14,.17,.34),st,.5);add(_B(.04,.3,.22),m,.48,.15);add(_B(.04,.3,.22),m,.48,-.15);add(_C(.2,.2,12),m,.3);add(_Y(.175,.175,.04),gd,.36);
- add(_S(.1),sk,.84);add(_Y(.17,.17,.02),st,.9);add(_S(.115,1.5708),st,.9);add(_B(.015,.08,.02),st,.84,.11);
- add(_Y(.2,.2,.04,18),m,.52,.12,-.22,1.5708);add(_S(.055),gd,.52,.15,-.22);
- add(_B(.02,.46,.05),st,.8,.1,.22);add(_B(.04,.03,.16),gd,.56,.1,.22);add(_Y(.015,.015,.1,6),wd,.5,.1,.22);add(_S(.025),gd,.43,.1,.22)},
-A:({add,m,sk,st,wd,dk})=>{
- [-1,1].forEach(z=>{add(_Y(.05,.055,.28),dk,.17,0,z*.06);add(_Y(.06,.06,.08),wd,.04,0,z*.06);add(_Y(.035,.03,.22),m,.5,0,z*.17)});
- add(_Y(.12,.16,.34),m,.46);add(_C(.18,.18,12),m,.28);add(_Y(.165,.165,.035),dk,.38);add(_Y(.15,.2,.1),m,.64);
- add(_S(.1),sk,.78);add(_C(.14,.22),m,.94,-.02);
- add(new THREE.TorusGeometry(.38,.022,6,18,Math.PI),wd,.55,.26,0,-1.5708);add(_Y(.006,.006,.76,4),dk,.55,.26);add(_B(.5,.014,.014),wd,.55,.12);add(_C(.022,.07,6),st,.55,.4,0,-1.5708);
- add(_Y(.05,.045,.34),wd,.56,-.15,.08,.3);[0,1].forEach(i=>add(_C(.03,.08,6),m,.78,-.2+i*.03,.08+i*.02,.3))},
-K:({add,m,sk,st,wd,hs,dk,gd})=>{
- add(_S(.3),hs,.52,0,0,0,1.3,.8,.72);add(_S(.2),hs,.56,.32,0,0,1,1.1,1.05);add(_S(.2),hs,.56,-.3);
- // The horse legs are attached as separate pivots below, so they can animate smoothly.
-
- add(_Y(.1,.14,.4),hs,.82,.44,0,-.6);add(_B(.3,.14,.13),hs,.97,.64,0,-.5);add(_B(.1,.09,.1),dk,.9,.78,0,-.5);add(_B(.16,.07,.12),st,1.02,.66,0,-.5);
- add(_C(.03,.1,6),hs,1.1,.55,.05);add(_C(.03,.1,6),hs,1.1,.55,-.05);add(_B(.03,.34,.05),dk,.95,.4,0,-.6);add(_C(.07,.36,7),dk,.4,-.5,0,2.4);
- [-1,1].forEach(z=>{add(_B(.52,.3,.02),m,.45,-.02,z*.215);add(_B(.54,.03,.03),gd,.31,-.02,z*.22)});
- add(_B(.3,.06,.28),dk,.78,-.02);add(_B(.3,.12,.24),m,.82,-.15);
- [-1,1].forEach(z=>{add(_Y(.06,.05,.3),st,.7,0,z*.17);add(_Y(.06,.06,.1),dk,.52,.03,z*.17);add(_S(.09),st,1.16,0,z*.2,0,1,.7,1);add(_Y(.045,.04,.26),st,1,0,z*.2)});
- add(_Y(.15,.18,.38,12),st,1,-.02);add(_B(.04,.34,.26),m,.98,.14);add(_B(.04,.34,.26),m,.98,-.18);add(_Y(.185,.185,.04,12),gd,.84,-.02);
- add(_Y(.11,.12,.2,12),st,1.36,-.02);add(_S(.115,1.5708),st,1.46,-.02);add(_B(.02,.025,.12),dk,1.37,.1);add(_B(.02,.12,.02),dk,1.34,.11);
- add(_B(.12,.05,.04),m,1.55,-.02);add(_C(.05,.26,6),m,1.65,-.03,0,.25);add(_B(.03,.42,.34),m,.98,-.22,0,.12);
- add(_B(.26,.36,.04),m,.96,.02,-.31);add(_B(.04,.28,.05),gd,.96,.02,-.34);add(_B(.18,.04,.05),gd,1.02,.02,-.34);add(_C(.13,.12,4),m,.74,.02,-.31,3.1416,1,1,.3);
- add(_B(1.15,.035,.035),wd,1.1,.5,.24,-.04);add(_C(.035,.16,6),st,1.05,1.12,.24,-1.62);add(_Y(.07,.04,.08),st,1.08,-.05,.24,1.5708);add(_B(.22,.12,.015),m,1.14,.88,.24);add(_B(.22,.02,.02),gd,1.2,.88,.24);add(_B(.03,.4,.03),st,.7,-.2,.17,-1.2)}
+ S:({add,m,sk,st,wd,dk,gd})=>{
+  // Foot soldier: plated boots, chain sleeves, breastplate, closed helmet, shield and sword.
+  [-1,1].forEach(side=>{
+   add(_B(.13,.12,.17),dk,.12,side*.115,.035);
+   add(_Y(.065,.075,.25,10),m,.29,side*.115,0,side*.05);
+   add(_S(.075),st,.49,side*.235,.015,0,1,1,.88);
+   add(_Y(.052,.06,.23,10),st,.57,side*.255,.035,side*.34);
+   add(_B(.075,.09,.10),dk,.43,side*.27,.10);
+  });
+  add(_Y(.16,.19,.34,12),m,.53,0,0);
+  add(_B(.29,.31,.075),st,.59,0,.145,-.025);
+  add(_B(.24,.035,.025),gd,.70,0,.188);
+  add(_B(.23,.025,.025),gd,.47,0,.188);
+  add(_B(.035,.22,.022),gd,.59,0,.188);
+  add(_S(.055),gd,.59,0,.207);
+  add(_Y(.085,.09,.13,12),sk,.78,0,0);
+  add(_S(.105),sk,.91,0,.015);
+  add(_Y(.145,.16,.065,12),gd,.96,0,0);
+  add(_S(.145,1.48),st,1.035,0,0);
+  add(_B(.22,.055,.10),st,1.00,0,.115);
+  add(_B(.12,.045,.022),dk,.91,0,.12);
+  add(_C(.035,.22,8),gd,1.17,0,-.01);
+  add(_B(.32,.38,.065),m,.49,-.245,.19,-.03);
+  add(_B(.27,.32,.026),gd,.49,-.245,.231,-.03);
+  add(_C(.12,.18,5),gd,.30,-.245,.245,Math.PI);
+  add(_B(.045,.17,.035),dk,.49,-.245,.252);
+  add(_B(.035,.37,.035),st,.82,.30,.08,-.25);
+  add(_C(.045,.22,4),st,1.105,.345,.145,0,1,1,1,.10);
+  add(_B(.16,.035,.05),gd,.69,.30,.08,-.25);
+  add(_B(.045,.12,.04),wd,.60,.30,.08,-.25);
+  add(_S(.035),gd,.54,.30,.08);
+ },
+ A:({add,m,sk,st,wd,dk,gd})=>{
+  // Archer: hood and mantle, leather chest gear, visible bow, quiver and arrows.
+  [-1,1].forEach(side=>{
+   add(_B(.12,.12,.15),dk,.12,side*.105,.015);
+   add(_Y(.06,.07,.24,10),ARCHER_LEATHER,.29,side*.11,0);
+   add(_Y(.05,.055,.24,10),m,.55,side*.235,0,side*.18);
+   add(_S(.06),sk,.48,side*.26,.055);
+  });
+  add(_C(.23,.48,8),ARCHER_CLOTH,.48,0,-.045,Math.PI);
+  add(_Y(.145,.16,.34,10),ARCHER_LEATHER,.53,0,.035);
+  add(_B(.23,.23,.055),m,.58,0,.145);
+  add(_B(.045,.27,.025),wd,.57,.04,.18,-.08);
+  add(_B(.035,.16,.025),gd,.56,0,.19);
+  add(_Y(.085,.085,.12,12),sk,.78,0,.015);
+  add(_S(.105),sk,.91,0,.025);
+  add(_S(.14,1.65),ARCHER_CLOTH,.99,0,-.015);
+  add(_C(.10,.16,8),ARCHER_CLOTH,1.08,0,-.01,Math.PI);
+  add(_B(.15,.07,.08),ARCHER_LEATHER,.39,-.18,-.18,-.16);
+  add(new THREE.TorusGeometry(.27,.022,8,24,Math.PI*1.16),wd,.70,.31,.04,-1.5708,1,1,1,.10);
+  add(_Y(.009,.009,.72,5),dk,.70,.31,.04,1.5708);
+  add(_B(.035,.32,.035),ARCHER_LEATHER,.70,-.24,-.16,-.05);
+  add(_B(.045,.045,.045),gd,.52,-.24,-.16);
+  for(let i=0;i<3;i++){
+   add(_B(.018,.30,.018),st,.77+i*.035,-.24+i*.025,-.16,.08);
+   add(_C(.025,.07,5),st,.96+i*.035,-.24+i*.025,-.16,.08);
+  }
+  add(_B(.025,.31,.025),wd,.80,-.19,-.20,-.08);
+  add(_B(.025,.31,.025),wd,.80,-.14,-.20,-.08);
+  add(_B(.025,.31,.025),wd,.80,-.09,-.20,-.08);
+ },
+ K:({add,m,sk,st,wd,hs,dk,gd})=>{
+  // Mounted knight: sculpted horse, layered saddle, armored rider, shield and lance.
+  add(_S(.29),hs,.56,-.02,0,0,1.32,.88,.82);
+  add(_S(.20),hs,.61,.31,0,0,1.12,1.12,.96);
+  add(_Y(.11,.15,.40,12),hs,.82,.43,0,-.58);
+  add(_S(.14),hs,.98,.59,0,0,1.18,.92,.84);
+  add(_B(.13,.11,.17),hs,.91,.70,0,-.25);
+  add(_S(.09),dk,.91,.77,.04);
+  add(_C(.045,.12,6),hs,1.12,.56,.075,.18);
+  add(_C(.045,.12,6),hs,1.12,.56,-.075,-.18);
+  add(_B(.06,.06,.04),dk,.98,.70,.10);
+  add(_S(.018),dk,.99,.72,.115);
+  add(_B(.27,.055,.34),dk,.78,-.02,0);
+  add(_B(.48,.28,.025),m,.47,-.02,.205);
+  add(_B(.50,.035,.035),gd,.31,-.02,.22);
+  add(_B(.50,.035,.035),gd,.63,-.02,.22);
+  add(_B(.06,.25,.16),st,.85,-.02,0);
+  [-1,1].forEach(side=>{
+   add(_B(.20,.28,.035),m,.94,-.02,side*.19,-.08);
+   add(_B(.055,.24,.08),st,.77,.06,side*.18,side*.14);
+   add(_B(.11,.12,.09),dk,.70,.08,side*.18);
+  });
+  add(_B(.17,.22,.20),dk,.89,-.15,0);
+  add(_B(.16,.23,.12),m,1.08,-.16,0);
+  add(_Y(.13,.16,.36,12),st,1.20,-.16,0);
+  add(_B(.28,.30,.07),st,1.22,-.16,.115,-.04);
+  add(_B(.23,.035,.025),gd,1.37,-.16,.16);
+  add(_B(.23,.025,.025),gd,1.08,-.16,.16);
+  add(_S(.075),st,1.42,-.16,0);
+  add(_Y(.09,.10,.12,12),sk,1.43,-.16,.005);
+  add(_S(.105),sk,1.55,-.16,.015);
+  add(_Y(.14,.16,.065,12),gd,1.59,-.16,0);
+  add(_S(.14,1.45),st,1.68,-.16,0);
+  add(_C(.04,.20,8),gd,1.82,-.16,0);
+  add(_B(.22,.27,.06),m,1.20,-.36,.13,-.12);
+  add(_B(.20,.025,.025),gd,1.20,-.36,.17,-.12);
+  add(_B(.035,.38,.035),st,1.40,.12,.16,-.12);
+  add(_C(.04,.20,5),st,1.60,.16,.19,-.12);
+  add(_B(.16,.06,.02),gd,1.22,.12,.16,-.12);
+  add(new THREE.TorusGeometry(.13,.018,8,18),wd,.80,-.02,.25);
+ }
 };
 let bk=1,shopUnlockAt=performance.now()+2200;
 function deploy(){let n=0;for(const t of['K','A','S'])for(let i=SV.res[t]||0;i>0&&n<5;i--){if(!spawn(0,t,1))return;n++;const g=units[units.length-1];g.res=1;g.done=g.moved=false;shade(g)}}
@@ -289,31 +368,19 @@ function buildVillage(){
   group.position.copy(pos(t.q,t.r,H.g+.01));group.scale.setScalar(.68);group.rotation.y=(i%3)*.65;world.add(group);
  });
 }
-function mkUnit(s,t,q,r){const u=Object.assign({t,s,q,r,mx:T[t].hp,moved:true,done:true,lv:1,trav:0},T[t],s&&diff==2?{atk:T[t].atk+1}:{}),o=u.o=new THREE.Group();
+function mkUnit(s,t,q,r){
+ const u=Object.assign({t,s,q,r,mx:T[t].hp,moved:true,done:true,lv:1,trav:0},T[t],s&&diff==2?{atk:T[t].atk+1}:{}),o=u.o=new THREE.Group();
  const m=new THREE.MeshStandardMaterial({color:s===PLAYER_SIDE?TEAM_COLORS[0]:TEAM_COLORS[1],roughness:.46,metalness:.08}),sk=new THREE.MeshStandardMaterial({color:0xf2d6b5,roughness:.7});
- const parts=[],dk=new THREE.MeshStandardMaterial({color:0x2b2b30,roughness:.7}),gd=new THREE.MeshStandardMaterial({color:0xd4af37,metalness:.5,roughness:.3}),add=(g,mt,y,x=0,z=0,rz=0,sx=1,sy=1,sz=1,ry=0)=>{parts.push([g,mt,new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry,rz)),new THREE.Vector3(sx,sy,sz))])};
- const st=new THREE.MeshStandardMaterial({color:0xb9c1cc,metalness:.45,roughness:.3}),wd=new THREE.MeshStandardMaterial({color:0x6b4a2b}),hs=new THREE.MeshStandardMaterial({color:s?0x4a2f23:0xe9e4da,roughness:.6}),bs=()=>add(new THREE.CylinderGeometry(.42,.42,.06,20),m,.03);
- bs();MODELS[t]({add,m,sk,st,wd,hs,dk,gd});
- // Extra forged details: layered armor, trim, insignia and class-specific gear.
- add(_S(.115),gd,.61,.155,0,0,1,.42,1);add(_B(.055,.25,.025),gd,.55,-.02,.205);
- add(_B(.19,.045,.18),dk,.34,0,0);add(_S(.045),gd,.38,.17,.02);
- if(t==='S'){
-  add(_B(.30,.36,.075),wd,.48,.20,.24,-.08);add(_B(.34,.035,.09),gd,.66,.20,.24,-.08);add(_B(.34,.035,.09),gd,.30,.20,.24,-.08);
-  add(_B(.035,.31,.025),gd,.48,.20,.285);add(_B(.18,.035,.025),gd,.48,.20,.285);
-  add(_B(.045,.48,.045),st,.82,.25,.19,-.12);add(_B(.21,.045,.055),gd,.60,.25,.19,-.12);add(_S(.045),gd,1.05,.28,.19);
-  add(_C(.07,.20,6),gd,1.02,0,0);add(_B(.15,.06,.13),gd,.92,0,0);
- }else if(t==='A'){
-  add(_Y(.035,.035,.36,7),wd,.50,-.27,.02,.15);add(_C(.025,.16,5),st,.72,-.27,.02,.15);
-  add(_B(.12,.22,.10),wd,.42,-.18,-.19);add(_B(.10,.025,.10),gd,.55,-.18,-.19);
-  for(let i=0;i<3;i++)add(_B(.018,.30,.018),st,.66+i*.035,-.20+i*.035,-.19,.12);
-  add(_S(.045),gd,.84,.08,-.12);
- }else{
-  add(_B(.38,.42,.08),st,.83,.10,.18,-.06);add(_B(.40,.045,.10),gd,1.02,.10,.18,-.06);add(_B(.40,.045,.10),gd,.64,.10,.18,-.06);
-  add(_B(.08,.27,.06),gd,.78,.10,.23);add(_C(.08,.20,7),m,1.26,.02,0);
-  add(_B(.16,.32,.055),st,.77,-.22,-.20,-.1);add(_B(.20,.035,.06),gd,.60,-.22,-.20);
-  add(_B(.035,.5,.035),st,1.04,.38,.02,-.18);add(_C(.035,.17,6),gd,1.31,.40,.02,-.18);
- }
- merge(parts,o,u);if(t==='K')u.horseRig=makeHorseRig(o,s);u.animPhase=Math.random()*6.28;u.bar=mkBar(t=='K'?2.05:1.4);o.add(u.bar);setBar(u);o.position.copy(pos(q,r,hgt(q,r)));world.add(o);shade(u);return u}
+ const parts=[],dk=new THREE.MeshStandardMaterial({color:0x292b30,roughness:.72}),gd=new THREE.MeshStandardMaterial({color:0xd8b34f,metalness:.52,roughness:.3});
+ const add=(g,mt,y,x=0,z=0,rz=0,sx=1,sy=1,sz=1,ry=0)=>{parts.push([g,mt,new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry,rz)),new THREE.Vector3(sx,sy,sz))])};
+ const st=new THREE.MeshStandardMaterial({color:0xc1cbd1,metalness:.48,roughness:.31}),wd=new THREE.MeshStandardMaterial({color:0x76502f,roughness:.88}),hs=new THREE.MeshStandardMaterial({color:s?0x75452f:0xb99569,roughness:.78});
+ add(new THREE.CylinderGeometry(.42,.42,.06,20),m,.03);
+ MODELS[t]({add,m,sk,st,wd,hs,dk,gd});
+ merge(parts,o,u);
+ if(t==='K')u.horseRig=makeHorseRig(o,s);
+ u.animPhase=Math.random()*6.28;u.bar=mkBar(t==='K'?2.05:1.4);o.add(u.bar);setBar(u);
+ o.position.copy(pos(q,r,hgt(q,r)));world.add(o);shade(u);return u
+}
 
 function mkCastle(s,q,r){const c={isC:true,n:'Keep',s,q,r,hp:24,mx:24,atk:0,rg:0},o=c.o=new THREE.Group();
  const m=new THREE.MeshStandardMaterial({color:s===PLAYER_SIDE?TEAM_COLORS[0]:TEAM_COLORS[1],roughness:.5,metalness:.06}),st=new THREE.MeshStandardMaterial({color:0xb8b4aa,roughness:.8}),gd=new THREE.MeshStandardMaterial({color:0xd4af37,metalness:.5,roughness:.32});
@@ -405,11 +472,12 @@ function newGame(){if(world){scene.remove(world);const sharedMaterials=new Set([
  buildMap();mkCastle(0,1-R,R-2);mkCastle(1,R-1,2-R);buildVillage();rad=18.5+(R-11)*1.8;cam(true);claim(0,castles[0].q,castles[0].r,2);claim(1,castles[1].q,castles[1].r,2);deploy();if(SV.perks.guard&&spawn(0,'S',1)){const g=units[units.length-1];g.done=g.moved=false;shade(g);G[0]+=10}msg(`${LV[lvl].n} · ${LV[lvl].o}`);ui()}
 
 const RECRUIT_ICONS={
- S:'<svg viewBox="0 0 128 128" role="img" aria-label="المبارز"><defs><linearGradient id="s-bg" x2="0" y2="1"><stop stop-color="#52708c"/><stop offset=".54" stop-color="#243e58"/><stop offset="1" stop-color="#101d2b"/></linearGradient><linearGradient id="s-helm" x2=".25" y2="1"><stop stop-color="#fff9e8"/><stop offset=".28" stop-color="#cbd7da"/><stop offset=".72" stop-color="#8297a4"/><stop offset="1" stop-color="#425565"/></linearGradient><linearGradient id="s-gold2" x2="0" y2="1"><stop stop-color="#fff4bd"/><stop offset=".5" stop-color="#ddb45e"/><stop offset="1" stop-color="#8e5b28"/></linearGradient><linearGradient id="s-cloak" x2="0" y2="1"><stop stop-color="#3974a9"/><stop offset="1" stop-color="#142d4d"/></linearGradient></defs><circle cx="64" cy="64" r="62" fill="#0a111b" stroke="url(#s-gold2)" stroke-width="3"/><circle cx="64" cy="64" r="55" fill="url(#s-bg)" stroke="#a9bdc6" stroke-width="1.5"/><path d="M17 116q3-34 30-43l17-5 17 5q27 9 30 43" fill="url(#s-cloak)" stroke="#d6b879" stroke-width="2.5"/><path d="m31 113 12-31 21-8 21 8 12 31-15 9H46Z" fill="url(#s-helm)" stroke="#f3ddb0" stroke-width="2.5"/><path d="m40 63 2-31 22-19 22 19 2 31-10 20H50Z" fill="url(#s-helm)" stroke="#f8e8c1" stroke-width="2.8"/><path d="m36 38 13-25 15-7 15 7 13 25-15-10-13-9-14 10Z" fill="url(#s-gold2)" stroke="#70502e" stroke-width="2"/><path d="M42 58h44l-7 13H49Z" fill="#1b2c3a" stroke="#e6d09e" stroke-width="1.6"/><path d="M52 61h8m10 0h8" stroke="#fff0c4" stroke-width="3" stroke-linecap="round"/><path d="m30 87 34 13 34-13M64 83v34" fill="none" stroke="#e5c47c" stroke-width="2.5"/><path d="M92 37 108 18l5 4-15 22M91 47l12 8" fill="none" stroke="#fff0bd" stroke-width="3" stroke-linecap="round"/><path d="m103 18 8-8 1 13" fill="#d7b56d" stroke="#fff0bd" stroke-width="1.2"/><path d="M17 64h10m74 0h10" stroke="#e7c77f" stroke-width="2"/><circle cx="64" cy="8" r="3" fill="#fff2bc"/></svg>',
- A:'<svg viewBox="0 0 128 128" role="img" aria-label="رامي السهام"><defs><linearGradient id="a-bg" x2="0" y2="1"><stop stop-color="#6b8665"/><stop offset=".6" stop-color="#304c3c"/><stop offset="1" stop-color="#15271f"/></linearGradient><linearGradient id="a-hood" x2=".3" y2="1"><stop stop-color="#a8bd8a"/><stop offset=".4" stop-color="#5d805f"/><stop offset="1" stop-color="#263d31"/></linearGradient><linearGradient id="a-leather2" x2="0" y2="1"><stop stop-color="#e0c18a"/><stop offset="1" stop-color="#704b2e"/></linearGradient><linearGradient id="a-face" x2="0" y2="1"><stop stop-color="#f3d6a6"/><stop offset="1" stop-color="#a97651"/></linearGradient></defs><circle cx="64" cy="64" r="62" fill="#0c1712" stroke="#d6c18e" stroke-width="3"/><circle cx="64" cy="64" r="55" fill="url(#a-bg)" stroke="#b4c39b" stroke-width="1.5"/><path d="M15 116q4-34 34-45h30q30 11 34 45" fill="url(#a-hood)" stroke="#d5bd82" stroke-width="2.5"/><path d="M30 74q-9-35 8-53 11-13 27-13 27 0 35 27l-5 47-20 21-35-9Z" fill="#263d2c" stroke="#d5c18e" stroke-width="2.5"/><path d="M43 61q-4-25 5-34 8-8 18-7 17 2 20 20l-4 25-13 14H54Z" fill="url(#a-face)" stroke="#f3d6a6" stroke-width="1.6"/><path d="M32 47q4-37 35-39 24 4 34 31-17-14-35-14-18 0-34 22Z" fill="url(#a-hood)" stroke="#d9c28f" stroke-width="2.5"/><path d="M42 60h12m13 0h12" stroke="#3f3026" stroke-width="3" stroke-linecap="round"/><path d="M56 72q8 5 15 0" fill="none" stroke="#75452f" stroke-width="2.4" stroke-linecap="round"/><path d="m28 87 36 12 36-12-9 32H37Z" fill="url(#a-hood)" stroke="#d0b87f" stroke-width="2"/><path d="M103 12Q126 62 103 111" fill="none" stroke="url(#a-leather2)" stroke-width="5" stroke-linecap="round"/><path d="M103 12v99M28 50l88-4" stroke="#f3e3bd" stroke-width="2"/><path d="m112 42 12 4-12 5Z" fill="#f5dda1"/><path d="m30 88-13 25m67-25 15 25" stroke="#6c4b31" stroke-width="4" stroke-linecap="round"/><path d="M20 27 12 19m96 9 8-8" stroke="#e8d7ad" stroke-width="2.4" stroke-linecap="round"/></svg>',
- K:'<svg viewBox="0 0 128 128" role="img" aria-label="الفارس"><defs><linearGradient id="k-bg" x2="0" y2="1"><stop stop-color="#816746"/><stop offset=".6" stop-color="#403b32"/><stop offset="1" stop-color="#171c1c"/></linearGradient><linearGradient id="k-horse2" x2="0" y2="1"><stop stop-color="#e4bf88"/><stop offset=".48" stop-color="#a8794d"/><stop offset="1" stop-color="#5b3928"/></linearGradient><linearGradient id="k-armor2" x2="0" y2="1"><stop stop-color="#fff8e8"/><stop offset=".45" stop-color="#c5d0d5"/><stop offset="1" stop-color="#687b8c"/></linearGradient><linearGradient id="k-blue" x2="0" y2="1"><stop stop-color="#4b91cf"/><stop offset="1" stop-color="#173d70"/></linearGradient></defs><circle cx="64" cy="64" r="62" fill="#141a1a" stroke="#e1c27e" stroke-width="3"/><circle cx="64" cy="64" r="55" fill="url(#k-bg)" stroke="#b29a6d" stroke-width="1.5"/><path d="M10 88q8-29 42-29l18 9 20-10 22 14-7 22-20 2-7 23h-9l-4-20-22 5-9 17h-9l5-24-16 4Z" fill="url(#k-horse2)" stroke="#ecd09b" stroke-width="2.5"/><path d="m72 67 5-38 16-16 19 9-5 28-21 24Z" fill="url(#k-horse2)" stroke="#e2c08c" stroke-width="2.2"/><path d="m91 19 1-12 11 7m-17 20 13 2" fill="none" stroke="#4d3122" stroke-width="3" stroke-linecap="round"/><path d="M17 78q15-17 36-17l19 7-6 22-26 10-18-7Z" fill="url(#k-blue)" stroke="#e4c887" stroke-width="2.5"/><path d="m40 62 6-29 18-14 20 14 2 25-14 15-23-2Z" fill="url(#k-armor2)" stroke="#f6e6c2" stroke-width="2.5"/><path d="m43 37 20-22 21 22-12-4-9-11-12 13Z" fill="#e2c078" stroke="#73532e" stroke-width="1.7"/><path d="M49 48h29l-5 11H55Z" fill="#33475a"/><path d="M56 50h7m8 0h6" stroke="#fff0c7" stroke-width="2.5" stroke-linecap="round"/><path d="m82 31 27-25 5 5-27 27" fill="none" stroke="#e7ce8f" stroke-width="4" stroke-linecap="round"/><path d="m109 7 13-5-5 14" fill="#f5e4b7"/><path d="M20 99 13 119m61-18 8 19" stroke="#543a2a" stroke-width="5" stroke-linecap="round"/><path d="m11 80 15-6m68 2 17 8" stroke="#f1d49c" stroke-width="2" opacity=".8"/></svg>'
+ S:`<svg viewBox="0 0 128 128" role="img" aria-label="المبارز"><defs><linearGradient id="s-bg2" x2="0" y2="1"><stop stop-color="#7297b1"/><stop offset="1" stop-color="#152b40"/></linearGradient><linearGradient id="s-steel2" x2="0" y2="1"><stop stop-color="#fff8df"/><stop offset=".5" stop-color="#b8c9d2"/><stop offset="1" stop-color="#526b80"/></linearGradient></defs><circle cx="64" cy="64" r="61" fill="#101c29" stroke="#e7c77e" stroke-width="3"/><circle cx="64" cy="64" r="54" fill="url(#s-bg2)"/><path d="M20 107 27 74 46 61h36l19 13 7 33-15 9H35Z" fill="#245d91" stroke="#d9bd7e" stroke-width="3"/><path d="m34 77 30-10 30 10-8 31H42Z" fill="url(#s-steel2)" stroke="#fff1c8" stroke-width="2.5"/><path d="m43 50 3-24 18-15 18 15 3 24-11 18H54Z" fill="url(#s-steel2)" stroke="#fff2ce" stroke-width="3"/><path d="m39 33 12-22 13-5 13 5 12 22-16-9-9-7-10 8Z" fill="#e6c477" stroke="#79572b" stroke-width="2"/><path d="M46 49h36l-7 11H53Z" fill="#20394e"/><path d="M55 52h7m8 0h7" stroke="#fff4d4" stroke-width="2.5" stroke-linecap="round"/><path d="m30 76 20 1 13 12-17 14-20-7Z" fill="#1c4a75" stroke="#f0d28c" stroke-width="2.5"/><path d="m92 54 19-28 5 4-18 30M96 57l13 3" stroke="#fff0bb" stroke-width="4" stroke-linecap="round"/><path d="m109 25 10-7-2 13Z" fill="#e9c66f"/></svg>`,
+ A:`<svg viewBox="0 0 128 128" role="img" aria-label="رامي السهام"><defs><linearGradient id="a-bg2" x2="0" y2="1"><stop stop-color="#829d71"/><stop offset="1" stop-color="#1e3a2d"/></linearGradient><linearGradient id="a-hood2" x2="0" y2="1"><stop stop-color="#b3ca91"/><stop offset=".55" stop-color="#55784e"/><stop offset="1" stop-color="#263d2d"/></linearGradient></defs><circle cx="64" cy="64" r="61" fill="#101d18" stroke="#d9c58f" stroke-width="3"/><circle cx="64" cy="64" r="54" fill="url(#a-bg2)"/><path d="M22 108q5-29 30-39h25q25 10 29 39l-14 8H36Z" fill="url(#a-hood2)" stroke="#e5d2a0" stroke-width="3"/><path d="M30 66Q23 13 64 9q42 0 35 57L81 82H45Z" fill="#294732" stroke="#d7c58e" stroke-width="3"/><path d="M44 57Q39 28 64 24q25 2 21 34l-12 18H54Z" fill="#d8ae83" stroke="#f0d8b0" stroke-width="2"/><path d="M38 39Q43 9 70 13q20 2 27 26-23-17-59 0Z" fill="url(#a-hood2)" stroke="#e4d2a3" stroke-width="2.5"/><path d="M49 56h9m11 0h9" stroke="#3c3026" stroke-width="2.8" stroke-linecap="round"/><path d="M57 68q8 5 15 0" fill="none" stroke="#825138" stroke-width="2"/><path d="M100 15Q126 63 101 111" fill="none" stroke="#deb979" stroke-width="5" stroke-linecap="round"/><path d="M100 15v96M25 42l91 4" stroke="#f2e4bc" stroke-width="2"/><path d="m111 39 12 7-12 6Z" fill="#f5e2a7"/><path d="m31 81 33 14 33-14" fill="none" stroke="#e8d39a" stroke-width="3"/></svg>`,
+ K:`<svg viewBox="0 0 128 128" role="img" aria-label="الفارس"><defs><linearGradient id="k-bg2" x2="0" y2="1"><stop stop-color="#94774d"/><stop offset="1" stop-color="#30291f"/></linearGradient><linearGradient id="k-horse3" x2="0" y2="1"><stop stop-color="#efca91"/><stop offset=".5" stop-color="#a97645"/><stop offset="1" stop-color="#54331f"/></linearGradient></defs><circle cx="64" cy="64" r="61" fill="#171713" stroke="#e5c57e" stroke-width="3"/><circle cx="64" cy="64" r="54" fill="url(#k-bg2)"/><path d="M12 89q11-31 39-31l24 10 25-9 18 17-7 25-24 4-7 15H68l-4-18-23 3-10 13H20l6-23Z" fill="url(#k-horse3)" stroke="#f1d49a" stroke-width="3"/><path d="m76 66 5-40 17-16 17 11-5 31-22 22Z" fill="url(#k-horse3)" stroke="#e5c18a" stroke-width="2.5"/><path d="m92 20 1-12 12 8m-18 20 13 2" fill="none" stroke="#4e3020" stroke-width="3"/><path d="M27 79q18-16 35-13l17 8-8 19-27 6-18-8Z" fill="#24598e" stroke="#edce8a" stroke-width="2.5"/><path d="m42 59 5-28 18-15 20 15 1 26-14 15-22-2Z" fill="#d2d8d6" stroke="#fff0c5" stroke-width="2.5"/><path d="m46 35 18-22 21 22-13-5-8-11-12 12Z" fill="#dcb86c" stroke="#72532e" stroke-width="2"/><path d="m83 30 29-25 5 5-27 29" stroke="#f2dda9" stroke-width="4" stroke-linecap="round"/><path d="m111 7 12-5-4 14Z" fill="#f4e4b8"/><path d="m18 105-5 15m59-15 5 15" stroke="#563a27" stroke-width="5" stroke-linecap="round"/></svg>`
 }
-for(const k of['S','A','K']){const b=document.createElement('button');b.dataset.t=k;b.className='recruit-btn';b.title=`${T[k].n} · ${T[k].cost} ذهب معركة أو ${RECRUIT_COIN_COST[k]} عملة متجر`;b.setAttribute('aria-label',b.title);b.innerHTML=`<span class="unit-mark">${RECRUIT_ICONS[k]}</span><span class="unit-info"><span class="unit-cost">${icon('gold')}${T[k].cost}</span><span class="unit-wallet-cost">${icon('coin')}${RECRUIT_COIN_COST[k]}</span><span class="unit-stat">${icon('heart')}${T[k].hp}${icon('target')}${T[k].atk}</span></span>`;
+for(const k of['S','A','K']){const b=document.createElement('button');b.dataset.t=k;b.className='recruit-btn';b.title=`${T[k].n} · ${T[k].cost} ذهب معركة أو ${RECRUIT_COIN_COST[k]} عملة متجر`;b.setAttribute('aria-label',b.title);const roles={S:'مشاة · قتال قريب',A:'رماية · هجوم بعيد',K:'فرسان · اندفاع سريع'};
+ b.innerHTML=`<span class="unit-mark">${RECRUIT_ICONS[k]}</span><span class="unit-info"><span class="unit-heading"><b class="unit-name">${T[k].n}</b><small class="unit-role">${roles[k]}</small></span><span class="unit-cost-row"><span class="unit-cost">${icon('gold')}${T[k].cost}</span><span class="unit-wallet-cost">${icon('coin')}${RECRUIT_COIN_COST[k]}</span></span><span class="unit-stat">${icon('heart')}${T[k].hp} <i></i> ${icon('target')}${T[k].atk}</span></span>`;
  b.onclick=()=>{if(busy||over||turn)return;if(spawn(0,k)){msg(lastRecruitPayment==='coins'?'تم التجنيد باستخدام عملات المتجر':'تم التجنيد باستخدام ذهب المعركة');ui()}else msg('لا توجد مساحة أو رصيد كافٍ للتجنيد')};$('rb').appendChild(b)}
 $('et').onclick=async()=>{if(busy||over||turn)return;sel=null;show();turn=1;busy=true;ui();await ai()};
 $('ob')?.remove();$('cs').onclick=e=>{if(performance.now()<shopUnlockAt||!e.isTrusted||!$('st').hidden)return;bk=0;$('ov').hidden=true;$('st').hidden=false;store()};$('sb').onclick=()=>{$('st').hidden=true;if(bk){$('ov').hidden=false;menu()}else{$('ov').hidden=true}};
