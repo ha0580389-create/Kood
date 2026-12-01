@@ -16,7 +16,7 @@ async function boot() {
     window.KM_SkeletonUtils = SkeletonUtils;
     window.KM_GLTF = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     try {
-      const onlineModule = await import('./firebase-online.js?v=online-20261203-auth');
+      const onlineModule = await import('./firebase-online.js?v=world-20261203');
       window.KMOnline = await onlineModule.initializeKingsmoorOnline(window.KM_FIREBASE_CONFIG || null);
       if (window.KMOnline && window.KingsmoorAndroid && typeof window.KingsmoorAndroid.onFirebaseReady === 'function') {
         window.KingsmoorAndroid.onFirebaseReady();

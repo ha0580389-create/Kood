@@ -248,6 +248,7 @@ function publicKingdomData(k) {
   };
 }
 function saveKingdom(tx,k) {
+  k.power=kingdomPower(k);
   tx.set(kingdomRef(k.uid),k);
   tx.set(publicKingdomRef(k.uid),publicKingdomData(k),{merge:true});
 }
@@ -283,16 +284,16 @@ async function resolveDueWorldMarches(limit=30) {
   let processed=0;
   for(const marchDoc of due.docs) {
     const marchRef=marchDoc.ref, reportRef=battleReportRef();
-    await db.runTransaction(async(tx)=>{
+    const didResolve=await db.runTransaction(async(tx)=>{
       const marchSnap=await tx.get(marchRef);
-      if(!marchSnap.exists) return;
+      if(!marchSnap.exists) return false;
       const march=marchSnap.data();
-      if(march.status!=="marching"||toMillis(march.arrivesAt)>Date.now()) return;
+      if(march.status!=="marching"||toMillis(march.arrivesAt)>Date.now()) return false;
       const attackRef=kingdomRef(march.attackerUid), defendRef=kingdomRef(march.targetUid);
       const attackSnap=await tx.get(attackRef),defendSnap=await tx.get(defendRef);
       if(!attackSnap.exists) {
         tx.update(marchRef,{status:"cancelled",resolvedAt:FieldValue.serverTimestamp()});
-        return;
+        return true;
       }
       const attacker=produceEconomy(attackSnap.data());
       if(!defendSnap.exists) {
@@ -301,7 +302,7 @@ async function resolveDueWorldMarches(limit=30) {
         attacker.army=returned;
         saveKingdom(tx,attacker);
         tx.update(marchRef,{status:"target_missing",resolvedAt:FieldValue.serverTimestamp()});
-        return;
+        return true;
       }
       const defender=produceEconomy(defendSnap.data());
       const sent=march.troops||{};
@@ -353,8 +354,9 @@ async function resolveDueWorldMarches(limit=30) {
         status:"resolved",attackerWon,reportId:reportRef.id,
         resolvedAt:FieldValue.serverTimestamp()
       });
-      processed++;
+      return true;
     });
+    if(didResolve) processed++;
   }
   return processed;
 }
@@ -383,6 +385,7 @@ exports.createKingdom=onCall(async(req)=>{
         buildings:{castle:1,farm:1,lumberMill:1,ironMine:1,crystalMine:0,goldMine:0,barracks:1,wall:1,watchTower:0},
         resources:{wood:500,iron:250,wheat:650,crystal:40,gold:300},
         army:{infantry:20,archers:8,cavalry:3},
+        power:0,
         shieldUntil:now.getTime()+24*60*60*1000,
         lastEconomyAt:now,createdAt:now,updatedAt:now
       };
