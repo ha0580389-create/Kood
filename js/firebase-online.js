@@ -25,6 +25,19 @@ export async function initializeKingsmoorOnline(config) {
 
   return {
     get uid() { return auth.currentUser ? auth.currentUser.uid : null; },
+    async getObfuscatedAccountId() {
+      const uid = auth.currentUser ? auth.currentUser.uid : "";
+      if (!uid || !globalThis.crypto || !globalThis.crypto.subtle) {
+        throw new Error("تعذّر إنشاء معرّف الحساب الآمن.");
+      }
+      const digest = await globalThis.crypto.subtle.digest(
+        "SHA-256",
+        new TextEncoder().encode(uid)
+      );
+      return Array.from(new Uint8Array(digest), byte =>
+        byte.toString(16).padStart(2, "0")
+      ).join("");
+    },
     createMatch: () => call("createMatch"),
     joinMatch: (code) => call("joinMatch", { code }),
     submitAction: (matchId, action) => call("submitMatchAction", { matchId, action }),
