@@ -17,18 +17,19 @@ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.5,220);
 let renderer;
 try { renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'}); }
 catch(error) { const panel=$('bootError'), text=$('bootErrorText'); if(text) text.textContent='هذا الجهاز لم يتمكن من تشغيل الرسوم ثلاثية الأبعاد. جرّب متصفحًا أحدث.'; if(panel) panel.hidden=false; throw error; }
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;renderer.outputEncoding=THREE.sRGBEncoding;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.45));
 renderer.setSize(window.innerWidth,window.innerHeight,false);
 scene.add(new THREE.HemisphereLight(0xe9eadc,0x514b3c,.72));
 scene.add(new THREE.AmbientLight(0x77775f,.22));
 const fillLight=new THREE.DirectionalLight(0xc9d8ed,.24);fillLight.position.set(-7,8,-5);scene.add(fillLight);
 const sun=new THREE.DirectionalLight(0xfff0d7,1.1);sun.position.set(6,12,5);sun.castShadow=true;
-sun.shadow.radius=4;sun.shadow.bias=-0.00018;sun.shadow.mapSize.set(1536,1536);Object.assign(sun.shadow.camera,{left:-15,right:15,top:15,bottom:-15});scene.add(sun);
+sun.shadow.radius=3;sun.shadow.bias=-0.0002;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-15,right:15,top:15,bottom:-15});scene.add(sun);
 const setBg=()=>{const c=new THREE.Color(getComputedStyle(document.body).getPropertyValue('--bg').trim());scene.background=c;scene.fog=new THREE.Fog(c,60,120)};
 setBg();const colorScheme=matchMedia('(prefers-color-scheme: dark)');if(colorScheme.addEventListener)colorScheme.addEventListener('change',setBg);else if(colorScheme.addListener)colorScheme.addListener(setBg);
 const mk3=(o)=>new THREE.MeshBasicMaterial(Object.assign({transparent:true,opacity:.5,depthWrite:false},o));
 const mats={mv:mk3({color:0x35c8ff}),at:mk3({color:0xff3b30,opacity:.7}),se:mk3({color:0xffffff,opacity:.55})};
 let world,tiles,units,castles,G,turn,sel,busy,over,diff=1,R=5,lvl=0,SV={coins:0,cl:0,perks:{},res:{},daily:''},mines=[],sh=3;
+const REAL_ASSETS={ready:false,models:{},geometries:new Set(),materials:new Set()};
 try{const old=JSON.parse(localStorage.getItem('km')||'{}');if(old&&typeof old==='object'){SV.coins=Math.max(0,Math.min(999999,Number(old.coins)||0));SV.cl=Math.max(0,Math.min(100,Number(old.cl)||0));SV.perks=old.perks&&typeof old.perks==='object'?old.perks:{};SV.res=old.res&&typeof old.res==='object'?old.res:{};SV.daily=typeof old.daily==='string'?old.daily:''}}catch(e){try{localStorage.removeItem('km')}catch(_){}}
 SV.perks=SV.perks&&typeof SV.perks==='object'?SV.perks:{};SV.res=SV.res&&typeof SV.res==='object'?SV.res:{};for(const k of ['gold','smith','guard','vip'])SV.perks[k]=SV.perks[k]?1:0;for(const k of Object.keys(T))SV.res[k]=Math.max(0,Math.min(99,Math.floor(Number(SV.res[k])||0)));
 const save=()=>{try{localStorage.setItem('km',JSON.stringify({v:2,coins:SV.coins,cl:SV.cl,perks:SV.perks,res:SV.res,daily:SV.daily}))}catch(e){msg('تعذر حفظ التقدم على هذا الجهاز.')}};
@@ -81,7 +82,7 @@ function makeTerrainTexture(kind){
   }
  }
  ctx.globalAlpha=1;
- const tex=new THREE.CanvasTexture(canvas);tex.encoding=THREE.sRGBEncoding;
+ const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
  tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(1.15,1.15);
  tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return tex
 }
@@ -331,7 +332,7 @@ function mkBar(y){const g=new THREE.Group(),b=new THREE.Mesh(new THREE.PlaneGeom
  f=new THREE.Mesh(new THREE.PlaneGeometry(.6,.06),new THREE.MeshBasicMaterial({color:0x5be37d,depthTest:false}));
  f.position.z=.001;b.renderOrder=10;f.renderOrder=11;g.add(b,f);g.position.y=y;g.userData.f=f;return g}
 function setBar(x){const f=x.bar.userData.f,k=Math.max(.001,x.hp/x.mx);f.scale.x=k;f.position.x=-.3*(1-k)}
-function shade(u){const h=u.s==0&&!u.done?0x1c3558:0;u.o.children.forEach(e=>e.material&&e.material.emissive.setHex(h))}
+function shade(u){const h=u.s===0&&!u.done?0x1c3558:0;u.o.traverse(e=>{if(!e.isMesh||!e.material)return;const list=Array.isArray(e.material)?e.material:[e.material];for(const m of list)if(m&&m.emissive)m.emissive.setHex(h)})}
 
 function makeHorseRig(root,side){
  const coat=new THREE.MeshStandardMaterial({color:side===PLAYER_SIDE?0xa78a69:0x75462f,roughness:.82}),hoof=new THREE.MeshStandardMaterial({color:0x282b30,roughness:.8});
@@ -370,16 +371,86 @@ function buildVillage(){
 }
 function mkUnit(s,t,q,r){
  const u=Object.assign({t,s,q,r,mx:T[t].hp,moved:true,done:true,lv:1,trav:0},T[t],s&&diff==2?{atk:T[t].atk+1}:{}),o=u.o=new THREE.Group();
- const m=new THREE.MeshStandardMaterial({color:s===PLAYER_SIDE?TEAM_COLORS[0]:TEAM_COLORS[1],roughness:.46,metalness:.08}),sk=new THREE.MeshStandardMaterial({color:0xf2d6b5,roughness:.7});
+ const visual=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:s===PLAYER_SIDE?TEAM_COLORS[0]:TEAM_COLORS[1],roughness:.46,metalness:.08}),sk=new THREE.MeshStandardMaterial({color:0xf2d6b5,roughness:.7});
  const parts=[],dk=new THREE.MeshStandardMaterial({color:0x292b30,roughness:.72}),gd=new THREE.MeshStandardMaterial({color:0xd8b34f,metalness:.52,roughness:.3});
  const add=(g,mt,y,x=0,z=0,rz=0,sx=1,sy=1,sz=1,ry=0)=>{parts.push([g,mt,new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,ry,rz)),new THREE.Vector3(sx,sy,sz))])};
  const st=new THREE.MeshStandardMaterial({color:0xc1cbd1,metalness:.48,roughness:.31}),wd=new THREE.MeshStandardMaterial({color:0x76502f,roughness:.88}),hs=new THREE.MeshStandardMaterial({color:s?0x75452f:0xb99569,roughness:.78});
- add(new THREE.CylinderGeometry(.42,.42,.06,20),m,.03);
- MODELS[t]({add,m,sk,st,wd,hs,dk,gd});
- merge(parts,o,u);
- if(t==='K')u.horseRig=makeHorseRig(o,s);
- u.animPhase=Math.random()*6.28;u.bar=mkBar(t==='K'?2.05:1.4);o.add(u.bar);setBar(u);
- o.position.copy(pos(q,r,hgt(q,r)));world.add(o);shade(u);return u
+ add(new THREE.CylinderGeometry(.42,.42,.06,20),m,.03);MODELS[t]({add,m,sk,st,wd,hs,dk,gd});
+ merge(parts,visual,u);if(t==='K')u.horseRig=makeHorseRig(visual,s);
+ u.visualRoot=visual;u.modelParts=[];u.ownedMaterials=[];o.add(visual);
+ u.animPhase=Math.random()*6.28;u.bar=mkBar(t==='K'?2.05:1.55);o.add(u.bar);setBar(u);
+ o.position.copy(pos(q,r,hgt(q,r)));world.add(o);shade(u);
+ if(REAL_ASSETS.ready)applyRealUnitVisual(u);
+ return u
+}
+function markModelResources(gltf){
+ gltf.scene.traverse(e=>{
+  if(e.geometry){e.geometry.userData.keep=true;REAL_ASSETS.geometries.add(e.geometry)}
+  if(e.material){const list=Array.isArray(e.material)?e.material:[e.material];for(const m of list){m.userData.keep=true;REAL_ASSETS.materials.add(m)}}
+ });
+}
+function fitImportedModel(root,targetHeight,offsetY=0,offsetZ=0){
+ root.updateMatrixWorld(true);
+ const box=new THREE.Box3().setFromObject(root),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+ const scale=targetHeight/Math.max(.001,size.y);
+ root.scale.setScalar(scale);root.position.set(-center.x*scale,-box.min.y*scale+offsetY,-center.z*scale+offsetZ);
+ root.rotation.y=Math.PI;root.updateMatrixWorld(true);
+}
+function addImportedPart(unit,gltf,targetHeight,parent,kind,offsetY=0,offsetZ=0){
+ const root=window.KM_SkeletonUtils.clone(gltf.scene);fitImportedModel(root,targetHeight,offsetY,offsetZ);
+ root.traverse(e=>{
+  if(!e.isMesh)return;e.castShadow=true;e.receiveShadow=true;
+  if(e.material){const cloneOne=m=>{const c=m.clone();c.userData.keep=true;unit.ownedMaterials.push(c);return c};e.material=Array.isArray(e.material)?e.material.map(cloneOne):cloneOne(e.material)}
+ });
+ parent.add(root);const part={root,kind,mixer:null,clips:gltf.animations||[],current:null};
+ if(part.clips.length)part.mixer=new THREE.AnimationMixer(root);
+ unit.modelParts.push(part);return part;
+}
+function playPart(part,type){
+ if(!part||!part.mixer||!part.clips.length)return;
+ const rx=type==='idle'?/idle/i:type==='walk'?/walk|run|gallop/i:type==='attack'?/swordattack|attack|kick|headbutt/i:/death/i;
+ let clip=part.clips.find(c=>rx.test(c.name));
+ if(!clip&&type==='attack')clip=part.clips.find(c=>/run/i.test(c.name));
+ if(!clip)return;const next=part.mixer.clipAction(clip);if(part.current===next)return;
+ next.reset();next.enabled=true;next.setEffectiveTimeScale(1);next.setEffectiveWeight(1);
+ next.setLoop(type==='death'?THREE.LoopOnce:THREE.LoopRepeat,type==='death'?1:Infinity);next.clampWhenFinished=type==='death';next.fadeIn(.14).play();
+ if(part.current)part.current.fadeOut(.12);part.current=next;
+}
+function unitAnimation(unit,type){if(!unit||!unit.modelParts)return;for(const p of unit.modelParts)playPart(p,p.kind==='horse'&&type==='attack'?'idle':type)}
+function disposeFallback(root){
+ if(!root)return;root.traverse(e=>{
+  if(e.geometry&&!e.geometry.userData.keep)e.geometry.dispose();
+  if(e.material){const list=Array.isArray(e.material)?e.material:[e.material];for(const m of list)if(m&&!m.userData.keep)m.dispose()}
+ });
+}
+function applyRealUnitVisual(unit){
+ if(!REAL_ASSETS.ready||!unit||!unit.o)return false;
+ const needed=unit.t==='A'?['archer']:unit.t==='K'?['knight','horse']:['knight'];
+ if(needed.some(k=>!REAL_ASSETS.models[k]))return false;
+ if(unit.visualRoot){unit.o.remove(unit.visualRoot);disposeFallback(unit.visualRoot)}
+ unit.modelParts=[];unit.ownedMaterials=[];
+ const visual=new THREE.Group(),base=new THREE.Mesh(new THREE.CylinderGeometry(.40,.40,.065,32),new THREE.MeshStandardMaterial({color:0x17212a,roughness:.8}));
+ base.position.y=.032;visual.add(base);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(.365,.024,8,36),new THREE.MeshStandardMaterial({color:TEAM_COLORS[unit.s],roughness:.52,metalness:.08}));
+ rim.rotation.x=Math.PI/2;rim.position.y=.07;visual.add(rim);
+ if(unit.t==='S')addImportedPart(unit,REAL_ASSETS.models.knight,1.24,visual,'knight');
+ else if(unit.t==='A')addImportedPart(unit,REAL_ASSETS.models.archer,1.28,visual,'archer');
+ else{
+  addImportedPart(unit,REAL_ASSETS.models.horse,.88,visual,'horse');
+  addImportedPart(unit,REAL_ASSETS.models.knight,.76,visual,'knight',.50,-.035);
+ }
+ unit.o.add(visual);unit.visualRoot=visual;unit.usesRealModels=true;unit.horseRig=null;
+ unitAnimation(unit,'idle');shade(unit);return true
+}
+async function preloadRealModels(){
+ if(!window.KM_GLTF||!window.KM_SkeletonUtils)return;
+ const assets=[['knight','assets/models/KnightCharacter.glb'],['archer','assets/models/Archer.glb'],['horse','assets/models/Horse.glb']];
+ const loaded=await Promise.allSettled(assets.map(([,url])=>window.KM_GLTF.loadAsync(url)));
+ for(let i=0;i<assets.length;i++){const key=assets[i][0],result=loaded[i];if(result.status==='fulfilled'){REAL_ASSETS.models[key]=result.value;markModelResources(result.value)}else console.warn('Could not load model',key,result.reason)}
+ REAL_ASSETS.ready=Object.keys(REAL_ASSETS.models).length>0;
+ let applied=0;for(const unit of units||[])if(applyRealUnitVisual(unit))applied++;
+ if(applied)msg('تم تحميل النماذج ثلاثية الأبعاد للجيش');
+ else if(!REAL_ASSETS.ready)msg('تعذر تحميل النماذج؛ تعمل النسخة البديلة');
 }
 
 function mkCastle(s,q,r){const c={isC:true,n:'Keep',s,q,r,hp:24,mx:24,atk:0,rg:0},o=c.o=new THREE.Group();
@@ -407,9 +478,9 @@ function reach(u){const d=new Map([[K(u.q,u.r),0]]),qu=[[u.q,u.r]];
 
 async function go(u,q,r){const a=pos(u.q,u.r,hgt(u.q,u.r)),b=pos(q,r,hgt(q,r));u.trav=dist(u,{q,r});u.q=q;u.r=r;
  const dx=b.x-a.x,dz=b.z-a.z;u.o.rotation.y=Math.atan2(dx,dz);
- if(u.horseRig){u.horseRig.walking=true;u.animMoving=true}else u.animMoving=true;
+ if(u.horseRig){u.horseRig.walking=true;u.animMoving=true}else u.animMoving=true;unitAnimation(u,'walk');
  await tw(470,k=>{u.o.position.lerpVectors(a,b,k);u.o.position.y+=Math.sin(k*Math.PI)*.20});
- if(u.horseRig)u.horseRig.walking=false;u.animMoving=false;
+ if(u.horseRig)u.horseRig.walking=false;u.animMoving=false;unitAnimation(u,'idle');
  const tile=T0(q,r);
  if(tile.mine&&u.t==='K'){
   const previous=tile.mineOwner??null;
@@ -417,14 +488,14 @@ async function go(u,q,r){const a=pos(u.q,u.r,hgt(u.q,u.r)),b=pos(q,r,hgt(q,r));u
   else{claim(u.s,q,r,1,false);msg('المنجم تحت سيطرتك · +8 ذهب كل دور')}
  }else{claim(u.s,q,r,1,false);if(tile.mine)msg('هذا المنجم يحتاج فارسًا لاحتلاله')}
  if(tile.mine)showMinePreview(tile);ui()}
-function flash(f){sh=3;const set=h=>f.o.children.forEach(e=>e.material&&e.material.emissive.setHex(h));set(0xffffff);setTimeout(()=>f.isC?set(0):shade(f),150)}
-async function kill(x){await tw(300,k=>x.o.scale.setScalar(Math.max(.01,1-k)));world.remove(x.o);
- if(x.isC){over=true;finish(x.s==1)}else{units.splice(units.indexOf(x),1);if(x.res){SV.res[x.t]=Math.max(0,(SV.res[x.t]||0)-1);save()}const deadMaterials=new Set();x.o.traverse(e=>{if(e.geometry)e.geometry.dispose();const ms=Array.isArray(e.material)?e.material:[e.material];for(const m of ms)if(m)deadMaterials.add(m)});deadMaterials.forEach(m=>m.dispose())}}
-async function hit(a,f){const p=a.o.position.clone(),d=pos(f.q,f.r).sub(pos(a.q,a.r)).setY(0).normalize().multiplyScalar(.35);
+function flash(f){sh=3;const set=h=>f.o.traverse(e=>{if(!e.isMesh||!e.material)return;const list=Array.isArray(e.material)?e.material:[e.material];for(const m of list)if(m&&m.emissive)m.emissive.setHex(h)});set(0xffffff);setTimeout(()=>f.isC?set(0):shade(f),150)}
+async function kill(x){unitAnimation(x,'death');await tw(300,k=>x.o.scale.setScalar(Math.max(.01,1-k)));world.remove(x.o);
+ if(x.isC){over=true;finish(x.s==1)}else{units.splice(units.indexOf(x),1);if(x.res){SV.res[x.t]=Math.max(0,(SV.res[x.t]||0)-1);save()}const deadMaterials=new Set();x.o.traverse(e=>{if(e.geometry&&!e.geometry.userData.keep)e.geometry.dispose();const ms=Array.isArray(e.material)?e.material:[e.material];for(const m of ms)if(m&&!m.userData.keep)deadMaterials.add(m)});deadMaterials.forEach(m=>m.dispose())}}
+async function hit(a,f){const p=a.o.position.clone(),d=pos(f.q,f.r).sub(pos(a.q,a.r)).setY(0).normalize().multiplyScalar(.35);unitAnimation(a,'attack');
  await tw(200,k=>a.o.position.copy(p).addScaledVector(d,Math.sin(k*Math.PI)));
  const ch=a.ch&&a.trav>=2,n=dmg(a,f);f.hp-=n;setBar(f);flash(f);msg(`${a.t==='K'?'الفارس':a.t==='A'?'الرامي':'المبارز'} ${ch?'يهجم بقوة':'يضرب'} · ${n}`);
  if(f.hp<=0)await kill(f);else if(!f.isC&&dist(a,f)<=f.rg){a.hp-=Math.ceil(f.atk*(ch?1:.5));setBar(a);if(a.hp<=0)await kill(a)}
- a.done=a.moved=true;shade(a)}
+ a.done=a.moved=true;unitAnimation(a,'idle');shade(a)}
 
 let lastRecruitPayment='gold';
 function spawn(s,t,fr){const c=castles[s],o=castles[1-s],f=D.map(([x,y])=>({q:c.q+x,r:c.r+y})).filter(p=>free(p.q,p.r)).sort((a,b)=>dist(a,o)-dist(b,o))[0];
@@ -466,9 +537,9 @@ function ui(){
 function finish(win){const L=LV[lvl];let p='سقطت قلعتك. أعد تنظيم جيشك وحاول من جديد.';
  if(win){const first=lvl>=SV.cl,rw=first?20+3*lvl:8+(lvl/5|0),total=rw+(SV.perks.vip?5:0);SV.coins+=total;if(first)SV.cl=Math.min(LV.length,lvl+1);save();p=`انتصار! +${total} عملة${lvl===LV.length-1?' · أكملت غزو الممالك':''}`}
  $('ot').textContent=win?'انتصار':'هزيمة';$('op').textContent=p;pg=Math.min(9,SV.cl/10|0);menu();$('ov').hidden=false;ui()}
-function newGame(){if(world){scene.remove(world);const sharedMaterials=new Set([TM,FM,SM,RM,...Object.values(terrainMaterials),...Object.values(mats)]),battleMaterials=new Set();world.traverse(e=>{if(e.geometry&&!e.geometry.userData.keep)e.geometry.dispose();const ms=Array.isArray(e.material)?e.material:[e.material];for(const m of ms)if(m&&!sharedMaterials.has(m))battleMaterials.add(m)});battleMaterials.forEach(m=>m.dispose())}world=new THREE.Group();world.scale.setScalar(1.0);scene.add(world);
+function newGame(){if(world){scene.remove(world);const sharedMaterials=new Set([TM,FM,SM,RM,...Object.values(terrainMaterials),...Object.values(mats),...REAL_ASSETS.materials]),battleMaterials=new Set();world.traverse(e=>{if(e.geometry&&!e.geometry.userData.keep&&!REAL_ASSETS.geometries.has(e.geometry))e.geometry.dispose();const ms=Array.isArray(e.material)?e.material:[e.material];for(const m of ms)if(m&&!m.userData.keep&&!sharedMaterials.has(m))battleMaterials.add(m)});battleMaterials.forEach(m=>m.dispose())}world=new THREE.Group();world.scale.setScalar(1.0);scene.add(world);
  const wt=new THREE.Mesh(new THREE.CircleGeometry(140,48),new THREE.MeshStandardMaterial({color:0x68725d,roughness:.96,metalness:0}));wt.rotation.x=-Math.PI/2;wt.position.y=-.08;wt.receiveShadow=true;wt.matrixAutoUpdate=false;wt.updateMatrix();world.add(wt);sh=3;{const b=R*2.45;Object.assign(sun.shadow.camera,{left:-b,right:b,top:b,bottom:-b});sun.shadow.camera.updateProjectionMatrix()}
- Object.assign(C,LV[lvl].c||{},{g:0x91a477,f:0x687957,m:0x999184});tiles=gen();units=[];castles=[];G=[LV[lvl].g+(SV.perks.gold?15:0)+(SV.perks.vip?12:0),LV[lvl].e];turn=0;sel=null;busy=false;over=false;
+ Object.assign(C,LV[lvl].c||{},{g:0x659b43,f:0x426b35,m:0x999184});tiles=gen();units=[];castles=[];G=[LV[lvl].g+(SV.perks.gold?15:0)+(SV.perks.vip?12:0),LV[lvl].e];turn=0;sel=null;busy=false;over=false;
  buildMap();mkCastle(0,1-R,R-2);mkCastle(1,R-1,2-R);buildVillage();rad=18.5+(R-11)*1.8;cam(true);claim(0,castles[0].q,castles[0].r,2);claim(1,castles[1].q,castles[1].r,2);deploy();if(SV.perks.guard&&spawn(0,'S',1)){const g=units[units.length-1];g.done=g.moved=false;shade(g);G[0]+=10}msg(`${LV[lvl].n} · ${LV[lvl].o}`);ui()}
 
 const RECRUIT_ICONS={
@@ -521,13 +592,16 @@ cv.addEventListener('wheel',e=>{e.preventDefault();rad=Math.min(90,Math.max(6,ra
 const fit=()=>{const w=Math.max(1,document.body.clientWidth),h=Math.max(1,document.body.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};
 if(window.ResizeObserver)new ResizeObserver(fit).observe(document.body);else window.addEventListener('resize',fit,{passive:true});fit();cam(true);
 newGame();
+preloadRealModels().catch(error=>{console.warn('3D model preload failed:',error);msg('تعذر تحميل النماذج المتقدمة؛ جرّب إعادة التحميل')});
 // Startup is always the level list. The store is available only after the player enters a battle.
 bk=1;$('st').hidden=true;$('ov').hidden=false;$('minePreview').hidden=true;menu();
 window.addEventListener('pageshow',e=>{if(e.persisted){bk=1;$('st').hidden=true;$('ov').hidden=false;$('minePreview').hidden=true;menu()}});
-(function loop(){requestAnimationFrame(loop);if(document.hidden)return;const t=performance.now()/1000;cam();
+const gameClock=new THREE.Clock();
+(function loop(){requestAnimationFrame(loop);if(document.hidden)return;const t=performance.now()/1000,delta=Math.min(gameClock.getDelta(),.05);cam();
  for(const v of mines){v.cry.rotation.y=t*.55;v.cry.position.y=.28+Math.sin(t*1.7+v.q)*.025;if(v.mineFlag)v.mineFlag.opacity=1}
  for(const x of units){
   x.bar.quaternion.copy(camera.quaternion);
+  if(x.modelParts)for(const part of x.modelParts)if(part.mixer)part.mixer.update(delta);
   if(!x.animMoving)x.o.position.y=hgt(x.q,x.r)+Math.sin(t*2.1+(x.animPhase||0))*.012;
   if(x.horseRig){const rig=x.horseRig,phase=t*10+rig.phase,target=rig.walking?1:0;rig.walkMix+=(target-rig.walkMix)*.16;
    rig.legs.forEach((leg,i)=>{const swing=Math.sin(phase+((i===0||i===3)?0:Math.PI));leg.rotation.z=swing*.68*rig.walkMix+Math.sin(t*1.7+rig.phase+i)*.012*(1-rig.walkMix);if(leg.userData.knee)leg.userData.knee.rotation.z=Math.max(0,swing)*.48*rig.walkMix});
