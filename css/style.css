@@ -154,3 +154,6 @@ button{border-color:rgba(217,190,133,.34)}
  #rb .unit-mark{width:50px;height:50px}
  #rb .unit-mark svg{width:48px!important;height:48px!important}
 }
+
+/* Natural vivid grassland palette */
+:root{--bg:#6e9b52}body{background:linear-gradient(180deg,#75a956 0%,#8ebd68 55%,#b6c98b 100%)}
