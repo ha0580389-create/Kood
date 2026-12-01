@@ -7,12 +7,12 @@
   <meta name="description" content="كينجسمور — لعبة استراتيجية ثلاثية الأبعاد على خريطة سداسية.">
   <title>كينجسمور — غزو الممالك</title>
   <link rel="icon" type="image/svg+xml" href="assets/icons/kingsmoor.svg">
-  <link rel="stylesheet" href="css/style.css?v=20261201-natural">
+  <link rel="stylesheet" href="css/style.css?v=20261201-premium">
 </head>
 <body>
   <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#e5b84e" stroke="#fff0b0" stroke-width="1.2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#9b6b1b" stroke-width="1"/><path d="M14.8 8.5c-.7-.7-1.7-1-2.8-1-1.7 0-2.8.8-2.8 2s.9 1.7 2.8 2c1.7.3 2.8.8 2.8 2s-1.1 2-2.8 2c-1.2 0-2.3-.4-3-1.2M12 6.5v11" fill="none" stroke="#754d16" stroke-width="1.2" stroke-linecap="round"/></symbol>
-    <symbol id="i-gold" viewBox="0 0 24 24"><path d="m12 2 8 7-8 13L4 9z" fill="#d6a846" stroke="#ffe6a1" stroke-width="1.1"/><path d="m12 2 1.5 8L20 9M4 9l9.5 1L12 22" fill="none" stroke="#fff0bd" stroke-width="1"/></symbol>
+    <symbol id="i-coin" viewBox="0 0 24 24"><defs><linearGradient id="coinFace" x2="0" y2="1"><stop stop-color="#fff1b7"/><stop offset=".42" stop-color="#e4b85c"/><stop offset="1" stop-color="#a96c27"/></linearGradient></defs><ellipse cx="9" cy="8" rx="6.5" ry="3" fill="#a86e2d" stroke="#f6d88c" stroke-width="1"/><path d="M2.5 8v7c0 1.8 2.9 3.2 6.5 3.2s6.5-1.4 6.5-3.2V8" fill="#c48b3b" stroke="#f1cf82" stroke-width="1"/><ellipse cx="9" cy="8" rx="6.5" ry="3" fill="url(#coinFace)" stroke="#fff0b5" stroke-width="1"/><circle cx="9" cy="8" r="2.1" fill="none" stroke="#946026" stroke-width=".8"/><path d="M9 6.5v3M7.9 7.2c.4-.5 1.7-.5 2.1 0 .4.6-.1.9-1 1.1-.9.2-1.3.6-.9 1.1.4.5 1.7.5 2.1 0" fill="none" stroke="#89551d" stroke-width=".65" stroke-linecap="round"/><path d="M12 12.5c4.3-.2 8.5 1.2 8.5 3.4s-3 3.4-6.8 3.4c-1.5 0-2.8-.2-3.9-.6" fill="#d7a24a" stroke="#f2d58c" stroke-width="1"/><path d="M12.5 15.9c1.2-.6 3.7-.7 5.2-.1" stroke="#fff0b2" stroke-width=".9" stroke-linecap="round"/></symbol>
+    <symbol id="i-gold" viewBox="0 0 24 24"><defs><linearGradient id="bullionTop" x2="0" y2="1"><stop stop-color="#fff1b6"/><stop offset="1" stop-color="#d79c3c"/></linearGradient><linearGradient id="bullionSide" x2="0" y2="1"><stop stop-color="#e1b45c"/><stop offset="1" stop-color="#986126"/></linearGradient></defs><path d="m2 14 4.2-4h11.3l4.3 4-4.1 7H6.1Z" fill="url(#bullionSide)" stroke="#754a20" stroke-width=".8"/><path d="m2 14 4.2-4h11.3l4.3 4H10Z" fill="url(#bullionTop)" stroke="#fff0b7" stroke-width=".9"/><path d="m10 14 2.1-4h5.4l4.3 4Z" fill="#d8a044" stroke="#946126" stroke-width=".7"/><path d="m5 7 3.2-3h9.2l3.2 3-3.1 5H8.1Z" fill="url(#bullionSide)" stroke="#754a20" stroke-width=".8"/><path d="m5 7 3.2-3h9.2l3.2 3h-8.5Z" fill="url(#bullionTop)" stroke="#fff0b7" stroke-width=".9"/><path d="m8 7 3.9 0 2.2 5H8.1Z" fill="#c58d3b"/><path d="m8.8 5.2 7.8 0" stroke="#fff3c7" stroke-width=".9" stroke-linecap="round"/></symbol>
     <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9h16l-1.4-5H5.4L4 9Z" fill="#d6a846" stroke="#ffe7a4" stroke-width="1.2"/><path d="M5.5 9v11h13V9M9 20v-6h6v6" fill="none" stroke="#e7c77e" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 9c0 2 3 2 4 0 1 2 4 2 4 0 1 2 4 2 4 0 1 2 4 2 4 0" fill="none" stroke="#ffe8ae" stroke-width="1.2"/></symbol>
     <symbol id="i-crown" viewBox="0 0 24 24"><path d="m3 7 5 4 4-7 4 7 5-4-2 12H5L3 7Z" fill="#e3b64f" stroke="#ffedac" stroke-width="1.3" stroke-linejoin="round"/><path d="M6 21h12" stroke="#e3b64f" stroke-width="1.5" stroke-linecap="round"/><circle cx="3" cy="6" r="1.5" fill="#fff0b0"/><circle cx="12" cy="3" r="1.5" fill="#fff0b0"/><circle cx="21" cy="6" r="1.5" fill="#fff0b0"/></symbol>
     <symbol id="i-hammer" viewBox="0 0 24 24"><path d="m14 4 6 6-3 3-6-6M13 5l-3-3-7 7 3 3M9 10 3 17l4 4 7-7" fill="none" stroke="#e9c777" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -91,6 +91,6 @@
     <button id="sb" type="button"><span>العودة للمعركة</span></button>
   </div>
 
-  <script src="js/loader.js?v=20261201-natural"></script>
+  <script src="js/loader.js?v=20261201-premium"></script>
 </body>
 </html>
