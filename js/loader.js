@@ -15,6 +15,13 @@ async function boot() {
     window.THREE = THREE;
     window.KM_SkeletonUtils = SkeletonUtils;
     window.KM_GLTF = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    try {
+      const onlineModule = await import('./firebase-online.js?v=online-20261201');
+      window.KMOnline = await onlineModule.initializeKingsmoorOnline(window.KM_FIREBASE_CONFIG || null);
+    } catch (onlineError) {
+      console.warn('KINGSMOOR online services are not ready:', onlineError);
+      window.KMOnline = null;
+    }
     const response = await fetch('js/game.js', { cache: 'no-store' });
     if (!response.ok) throw new Error('game source returned ' + response.status);
     const source = await response.text();
