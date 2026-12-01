@@ -157,7 +157,26 @@
     <h1 id="ot">كينجسمور</h1>
     <p id="op">اجمع الذهب، سيطر على المناجم، واهزم قلعة الخصم.</p>
     <div id="coins"></div>
+    <button id="onlineOpen" class="online-open" type="button">⚔️ اللعب عبر الإنترنت</button>
     <div id="lv"></div>
+  </div>
+
+  <div id="onlinePanel" class="p online-panel" hidden>
+    <button id="onlineClose" class="store-close" type="button" aria-label="إغلاق">×</button>
+    <div class="store-ribbon">ساحات كينجسمور</div>
+    <h1>اللعب عبر الإنترنت</h1>
+    <p id="onlineStatus" class="online-status">يتطلب الاتصال بمشروع Firebase الخاص بك.</p>
+    <div id="onlineCodeBox" class="online-code-box" hidden>
+      <span>كود الغرفة</span><strong id="onlineCode">-------</strong>
+      <button id="copyOnlineCode" type="button">نسخ الكود</button>
+    </div>
+    <button id="createOnlineMatch" class="online-primary" type="button">إنشاء غرفة جديدة</button>
+    <div class="online-join-row">
+      <input id="joinOnlineCode" type="text" inputmode="latin" maxlength="7" placeholder="أدخل كود الغرفة" autocomplete="off">
+      <button id="joinOnlineMatch" type="button">انضم</button>
+    </div>
+    <button id="leaveOnline" class="online-secondary" type="button">العودة إلى اللعب الفردي</button>
+    <p class="online-note">أنشئ غرفة وشارك الكود مع لاعب آخر. تبدأ المباراة عند انضمامه.</p>
   </div>
 
   <div id="st" class="p store-panel" hidden>
@@ -168,14 +187,15 @@
     <div id="sc" class="store-balance"></div>
     <h2 class="store-section-title"><svg><use href="#i-gift"/></svg><span>تكريم يومي</span></h2>
     <div id="daily"></div>
-    <h2 class="store-section-title"><svg><use href="#i-chest"/></svg><span>حزم العملات · عرض توضيحي</span></h2>
+    <h2 class="store-section-title"><svg><use href="#i-chest"/></svg><span>حزم العملات · Google Play</span></h2>
     <div id="packs"></div>
     <h2 class="store-section-title"><svg><use href="#i-sword"/></svg><span>قاعة التوظيف</span></h2>
     <div id="sold"></div>
-    <p id="sn">الحزم تجريبية داخل اللعبة ولا تخصم أموالًا حقيقية.</p>
+    <p id="sn">تُنفّذ المشتريات من خلال Google Play داخل تطبيق Android.</p>
     <button id="sb" type="button"><span>العودة إلى المملكة</span></button>
   </div>
 
-  <script type="module" src="js/loader.js?v=20261201-bright-map"></script>
+  <script src="js/firebase-config.js?v=online-20261201"></script>
+  <script type="module" src="js/loader.js?v=online-20261201"></script>
 </body>
 </html>
