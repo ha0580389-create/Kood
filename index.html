@@ -7,7 +7,7 @@
   <meta name="description" content="كينجسمور — لعبة استراتيجية ثلاثية الأبعاد على خريطة سداسية.">
   <title>كينجسمور — غزو الممالك</title>
   <link rel="icon" type="image/svg+xml" href="assets/icons/kingsmoor.svg">
-  <link rel="stylesheet" href="css/style.css?v=20261201-reference-store">
+  <link rel="stylesheet" href="css/style.css?v=20261201-compact-recruit">
   <script type="importmap">
   {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}
   </script>
@@ -144,7 +144,8 @@
     <small>لاحتلال المنجم: حرّك الفارس إلى داخله</small>
   </div>
 
-  <div id="bot">
+  <div id="bot" class="recruiter-collapsed">
+    <button id="recruitToggle" type="button" aria-expanded="false" aria-controls="rb"><span>إظهار التجنيد</span><b aria-hidden="true">＋</b></button>
     <div id="rb" aria-label="تجنيد الجنود"></div>
     <button id="up" type="button" disabled title="تطوير الجندي"><svg><use href="#i-hammer"/></svg><span>تطوير</span></button>
     <button id="et" type="button"><svg><use href="#i-turn"/></svg><span>نهاية الدور</span></button>
@@ -175,6 +176,6 @@
     <button id="sb" type="button"><span>العودة إلى المملكة</span></button>
   </div>
 
-  <script type="module" src="js/loader.js?v=20261201-reference-store"></script>
+  <script type="module" src="js/loader.js?v=20261201-compact-recruit"></script>
 </body>
 </html>

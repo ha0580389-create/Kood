@@ -619,6 +619,15 @@ for(const k of['S','A','K']){const b=document.createElement('button');b.dataset.
  b.innerHTML=`<span class="unit-heading"><b class="unit-name">${k==='S'?'الجنود':k==='A'?'النبال':'الفرسان'}</b><small class="unit-role">${roles[k]}</small></span><span class="unit-mark">${RECRUIT_ICONS[k]}</span><span class="unit-info"><span class="unit-cost-row"><span class="unit-cost">${icon('gold')}${T[k].cost} ذهب</span><span class="unit-wallet-cost">${icon('coin')}${RECRUIT_COIN_COST[k]}</span></span><span class="unit-stat">${icon('heart')}${T[k].hp} صحة <i></i> ${icon('target')}${T[k].atk} هجوم</span><span class="unit-stock">المخزون ${SV.res[k]||0}</span></span>`;
  b.onclick=()=>{if(busy||over||turn)return;if(spawn(0,k)){msg(lastRecruitPayment==='coins'?'تم التجنيد باستخدام عملات المتجر':lastRecruitPayment==='reserve'?'تم التجنيد من مخزونك الملكي':'تم التجنيد باستخدام ذهب المعركة');ui()}else msg('لا توجد مساحة أو رصيد كافٍ للتجنيد')};$('rb').appendChild(b)}
 $('et').onclick=async()=>{if(busy||over||turn)return;sel=null;show();turn=1;busy=true;ui();await ai()};
+const recruitToggle=$('recruitToggle'),botPanel=$('bot');
+const setRecruitOpen=open=>{
+ botPanel.classList.toggle('recruiter-collapsed',!open);
+ recruitToggle.setAttribute('aria-expanded',String(open));
+ recruitToggle.querySelector('span').textContent=open?'إخفاء التجنيد':'إظهار التجنيد';
+ recruitToggle.querySelector('b').textContent=open?'−':'＋';
+};
+recruitToggle.addEventListener('click',()=>setRecruitOpen(botPanel.classList.contains('recruiter-collapsed')));
+
 $('ob')?.remove();const closeStore=()=>{$('st').hidden=true;if(bk){$('ov').hidden=false;menu()}else{$('ov').hidden=true}};$('cs').onclick=e=>{if(performance.now()<shopUnlockAt||!e.isTrusted||!$('st').hidden)return;bk=0;$('ov').hidden=true;$('st').hidden=false;store()};$('storeClose').onclick=closeStore;$('sb').onclick=closeStore;
 function menu(){const el=$('lv');el.innerHTML='';$('coins').innerHTML=`${icon('coin')}<b>${SV.coins.toLocaleString('en-US')}</b>${SV.perks.vip?icon('crown'):''}`;
  LV.slice(pg*10,pg*10+10).forEach((L,j)=>{const i=pg*10+j,b=document.createElement('button'),w=i<SV.cl;b.disabled=i>SV.cl;b.className=w?'on':'';
