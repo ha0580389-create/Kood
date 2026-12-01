@@ -534,7 +534,7 @@ function mkCastle(s,q,r){
  add(new THREE.BoxGeometry(.40,.08,.12),gd,0,.80,.47);add(new THREE.BoxGeometry(.11,.44,.08),st,0,.31,.49);
  add(new THREE.BoxGeometry(.18,.08,.10),new THREE.MeshStandardMaterial({color:0x332b28}),0,.20,.51);
  for(let i=0;i<3;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.10,.16,.10),st);b.position.set(-.22+i*.22,.77,.38);b.castShadow=true;b.userData.u=c;visual.add(b)}
- if(REAL_ASSETS.models.castle){c.visualRoot=makeImportedProp(REAL_ASSETS.models.castle,3.35,TEAM_COLORS[s]);c.visualRoot.traverse(e=>{if(e.isMesh)e.userData.u=c})}
+ if(REAL_ASSETS.models.castle){c.visualRoot=makeImportedProp(REAL_ASSETS.models.castle,3.35,TEAM_COLORS[s]);disposeFallback(visual);c.visualRoot.traverse(e=>{if(e.isMesh)e.userData.u=c})}
  else c.visualRoot=visual;
  o.add(c.visualRoot);
  c.bar=mkBar(2.1);o.add(c.bar);setBar(c);o.position.copy(pos(q,r,.3));world.add(o);castles.push(c)
