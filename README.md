@@ -39,3 +39,9 @@ npm run check
 - الفارس فقط يستطيع دخول خانة المنجم واحتلالها.
 - أول احتلال يمنح 45 ذهبًا فوريًا، ثم ينتج المنجم 8 ذهب في كل دور للمالك.
 - أزرار التجنيد تعرض رسومات SVG أصلية لشخصية كل وحدة بدل رموز الإيموجي.
+
+
+## Firebase and Online Multiplayer
+The repository includes Firebase Authentication bootstrap, Firestore security rules, Node.js 22 Cloud Functions, room-code multiplayer endpoints, server-validated turn actions, daily rewards, and a server-side Google Play purchase verifier. Follow `FIREBASE_ONLINE_SETUP_AR.md`.
+
+The online backend is inactive until a Firebase project is configured in `js/firebase-config.js` and deployed. Google Play purchases additionally require a native Android BillingClient bridge; see `android/BILLING_BRIDGE_GUIDE_AR.md`.
