@@ -157,3 +157,29 @@ button{border-color:rgba(217,190,133,.34)}
 
 /* Natural vivid grassland palette */
 :root{--bg:#6e9b52}body{background:linear-gradient(180deg,#75a956 0%,#8ebd68 55%,#b6c98b 100%)}
+
+ 
+/* Recruit hall: legible unit names, tactical roles and sharper heraldic icons */
+#rb button{align-items:center;justify-content:flex-start;min-width:0;gap:7px;padding:6px 8px;background:linear-gradient(150deg,rgba(44,65,76,.98),rgba(13,25,34,.99));border:1px solid rgba(220,190,126,.42);box-shadow:0 7px 17px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.08)}
+#rb button[data-t="S"] .unit-mark{background:radial-gradient(circle at 34% 22%,#668ba7,#172f47 72%);border-color:#d7bd83}
+#rb button[data-t="A"] .unit-mark{background:radial-gradient(circle at 34% 22%,#7e9a6a,#1a382a 72%);border-color:#c8d09a}
+#rb button[data-t="K"] .unit-mark{background:radial-gradient(circle at 34% 22%,#b18c56,#3d3022 72%);border-color:#e4c17b}
+#rb .unit-info{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:0;flex:1}
+#rb .unit-heading{display:flex;flex-direction:column;align-items:flex-start;gap:0;line-height:1.08;min-width:0}
+#rb .unit-name{font-size:11px;color:#fff0c6;font-weight:900;white-space:nowrap}
+#rb .unit-role{font-size:8px;color:#b7c7c5;white-space:nowrap}
+#rb .unit-cost-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#rb .unit-stat{display:flex;align-items:center;gap:3px;font-size:9px;color:#d0d8d6}
+#rb .unit-stat i{height:10px;width:1px;background:rgba(225,210,173,.35);margin:0 2px}
+#rb .unit-mark{flex:0 0 54px;width:54px;height:54px;overflow:hidden}
+#rb .unit-mark svg{width:54px!important;height:54px!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+@media(max-width:410px){
+ #rb button{gap:4px;padding:5px 4px}
+ #rb .unit-mark{flex-basis:43px;width:43px;height:43px}
+ #rb .unit-mark svg{width:43px!important;height:43px!important}
+ #rb .unit-name{font-size:10px}
+ #rb .unit-role{font-size:7px}
+ #rb .unit-cost-row{gap:4px}
+ #rb .unit-cost,#rb .unit-wallet-cost{font-size:9px}
+ #rb .unit-stat{display:none}
+}
