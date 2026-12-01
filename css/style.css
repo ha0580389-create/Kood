@@ -1,5 +1,5 @@
-:root{--bg:#b8dfe4;--fg:#f3ead7;--panel:rgba(17,27,41,.95);--panel2:rgba(25,38,54,.97);--ac:#e9bd63;--gold:#f6d889;--line:rgba(231,183,86,.3);--muted:#b8c3d0;--green:#77d3a0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
-*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}body{position:relative;background:linear-gradient(145deg,#b7e0e7,#d3e9e3 48%,#e9e3d2)}
+:root{--bg:#9ebccd;--fg:#f3ead7;--panel:rgba(17,27,41,.95);--panel2:rgba(25,38,54,.97);--ac:#e9bd63;--gold:#f6d889;--line:rgba(231,183,86,.3);--muted:#b8c3d0;--green:#77d3a0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}body{position:relative;background:linear-gradient(180deg,#91b6ca 0%,#b4cfb9 58%,#d9c8a9 100%)}
 .svg-sprite{position:absolute;width:0;height:0;overflow:hidden}svg{width:1.25em;height:1.25em;display:block;flex:none}
 #c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;outline:0}
 .p{background:linear-gradient(145deg,rgba(29,43,59,.96),rgba(15,24,36,.96));border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.055)}
@@ -60,3 +60,9 @@ h2{font:800 12px system-ui,sans-serif;text-align:right;color:var(--gold);margin:
 
 /* Enforce native hidden state even when overlay components define display styles. */
 [hidden],#ov[hidden],#st[hidden],.mine-preview[hidden]{display:none!important}
+
+/* Natural grassland color grade and clear blue player identity */
+:root{--bg:#9ebccd}
+#c{filter:saturate(1.13) contrast(1.035)}
+#ov[hidden],#st[hidden],[hidden]{display:none!important}
+#brand{border-color:rgba(37,111,232,.28)}
