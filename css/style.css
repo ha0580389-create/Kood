@@ -190,3 +190,47 @@ button{border-color:rgba(217,190,133,.34)}
 #rb .unit-name{font-size:12px}
 #rb .unit-role{font-size:8px;letter-spacing:.05px}
 @media(max-width:410px){#rb button{min-height:72px}#rb .unit-name{font-size:10px}}
+
+
+/* KINGSMOOR royal treasury - visual language from the supplied references */
+#st.store-panel{width:min(94%,480px);max-height:min(92dvh,850px);padding:14px 13px 12px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;color:#f4e8c9;border:1.5px solid rgba(224,187,112,.82);border-radius:22px;background:radial-gradient(ellipse at 50% 0%,rgba(94,70,37,.20),transparent 38%),linear-gradient(155deg,rgba(14,28,39,.985),rgba(8,19,29,.99) 62%,rgba(18,28,35,.99));box-shadow:0 22px 65px rgba(0,0,0,.62),inset 0 0 0 4px rgba(212,174,102,.10),inset 0 0 34px rgba(215,173,88,.055);scrollbar-width:thin;scrollbar-color:rgba(211,174,103,.55) transparent}
+#st.store-panel:after{content:"";position:absolute;inset:6px;border:1px solid rgba(222,188,123,.30);border-radius:16px;pointer-events:none}
+.store-topline{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 3px 9px;border-bottom:1px solid rgba(220,183,105,.25)}
+.store-wordmark{display:flex;align-items:center;gap:7px;text-align:left;color:#f6d98f}
+.store-wordmark-crown{width:31px;height:31px;display:grid;place-items:center;border:1px solid rgba(235,198,120,.65);border-radius:9px;background:linear-gradient(145deg,#65452a,#192735);font:26px/1 Georgia,serif;text-shadow:0 2px 5px #000}
+.store-wordmark b{display:block;font:900 14px/1 Georgia,serif;letter-spacing:1px;color:#f1d18b;text-shadow:0 2px 4px #000}
+.store-wordmark small{display:block;margin-top:3px;font-size:9px;color:#c7b78f;text-align:left}
+.store-badge{padding:5px 9px;border:1px solid rgba(225,188,113,.48);border-radius:9px;background:rgba(181,132,49,.12);font-size:10px;color:#e7c982}
+#st.store-panel .crest{width:58px;height:58px;margin:10px auto 6px;border-radius:50%;border:2px solid #e2ba64;background:radial-gradient(circle at 50% 35%,#755426,#281b1a 72%);box-shadow:0 0 0 4px rgba(221,178,83,.10),0 5px 18px rgba(0,0,0,.55),inset 0 0 12px rgba(255,221,132,.18)}
+#st.store-panel .crest svg{width:37px;height:37px;filter:drop-shadow(0 2px 3px #000)}
+#st.store-panel .kicker{color:#d7bd82;margin-bottom:4px}
+#st.store-panel h1{font-size:26px;margin-bottom:8px;color:#f4cf70;text-shadow:0 2px 0 #573b18,0 4px 14px rgba(0,0,0,.7)}
+#st #sc.store-balance{display:flex;flex-direction:column;align-items:center;gap:2px;margin:8px 0 12px;padding:9px 12px;border:1px solid rgba(240,196,93,.75);border-radius:15px;background:linear-gradient(100deg,rgba(102,70,27,.55),rgba(35,34,30,.88),rgba(105,72,25,.55));box-shadow:inset 0 1px 9px rgba(255,220,132,.12),0 5px 15px rgba(0,0,0,.28)}
+.store-balance-label{font-size:10px;color:#d9c28f}
+.store-balance-number{display:flex;align-items:center;gap:8px;color:#ffe29a}.store-balance-number svg{width:24px;height:24px}.store-balance-number b{font:900 25px/1 Georgia,serif;color:#ffe7a2;text-shadow:0 2px 5px #000}
+#st #sc.store-balance>small{font-size:9px;color:#c9b88e}
+#st h2.store-section-title{position:relative;z-index:1;margin:13px 1px 7px;padding:0 2px 6px;border-bottom:1px solid rgba(216,177,98,.23);font-size:12px;color:#e8c878}
+#st h2.store-section-title svg{width:19px;height:19px}
+#daily{gap:7px}#daily button.daily-gift-card{min-height:76px;padding:9px 11px;border-radius:13px;border:1px solid rgba(105,198,141,.68);background:linear-gradient(105deg,rgba(39,91,65,.94),rgba(18,55,48,.95));box-shadow:inset 0 1px 8px rgba(180,255,204,.08),0 6px 14px rgba(0,0,0,.25)}
+#daily button.daily-gift-card .card-icon{width:53px;height:53px;border-radius:12px;background:linear-gradient(145deg,#8d6230,#38291c);border-color:#e3c07a}#daily button.daily-gift-card .card-icon svg{width:43px;height:43px}
+#daily button.daily-gift-card>span:nth-child(2){font-size:13px;color:#f4e9cb;font-weight:900}#daily button.daily-gift-card>span:nth-child(2) small{color:#c4d9c5}
+#daily button.daily-gift-card>b{padding:8px 9px;border-radius:9px;border:1px solid rgba(173,229,177,.55);background:linear-gradient(145deg,#37885b,#174b3a);color:#e4ffdb;font-size:11px}
+#packs{gap:8px}#packs button.coin-pack{min-height:80px;padding:7px 9px;border-radius:13px}#packs button.coin-pack .card-icon{width:63px;height:63px;border-radius:12px}#packs button.coin-pack .card-icon svg{width:59px;height:59px}
+#exchange{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#exchange button.exchange-card{min-height:83px;flex-direction:column;justify-content:center;gap:5px;padding:8px 5px;text-align:center;border:1px solid rgba(218,184,111,.42);border-radius:12px;background:linear-gradient(150deg,rgba(54,58,52,.96),rgba(20,29,35,.98))}
+#exchange button.exchange-card .card-icon{width:31px;height:31px}#exchange button.exchange-card>span:nth-child(2){font-size:10px;font-weight:900;color:#f0dfba}#exchange button.exchange-card>span:nth-child(2) small{font-size:8px}#exchange button.exchange-card>b{font-size:10px;color:#f3cf78}
+#sold{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#sold button.unit-store-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;min-height:172px;padding:10px 5px 9px;text-align:center;border:1px solid rgba(222,185,108,.76);border-radius:13px;background:linear-gradient(160deg,rgba(32,43,53,.99),rgba(12,21,31,.99));box-shadow:inset 0 0 0 2px rgba(218,177,93,.10),0 7px 16px rgba(0,0,0,.28)}
+#sold button.unit-store-card:before{content:"";position:absolute;inset:4px;border:1px solid rgba(224,190,123,.20);border-radius:9px;pointer-events:none}
+#sold .unit-store-art{width:65px;height:65px;display:grid;place-items:center;border:2px solid #d7b76d;border-radius:50%;background:radial-gradient(circle at 35% 25%,#526b78,#162531 73%);box-shadow:0 0 0 3px rgba(218,181,104,.12),inset 0 2px 7px rgba(255,255,255,.12)}
+#sold .unit-store-art svg{width:50px;height:50px;filter:drop-shadow(0 2px 3px #000)}
+#sold .unit-store-name{display:block;min-width:0;font-size:12px;font-weight:900;color:#ffe7b2;line-height:1.2}#sold .unit-store-name small{font-size:8px;color:#bbc8c8;line-height:1.2}
+#sold .unit-store-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;color:#e5d9bd}#sold .unit-store-stats i{display:flex;align-items:center;gap:2px;font-style:normal;font-size:9px;white-space:nowrap}#sold .unit-store-stats svg{width:11px;height:11px}
+#sold .unit-store-price{display:block;width:100%;margin-top:auto;padding:6px 2px 0;border-top:1px solid rgba(220,185,115,.23);font-size:10px;color:#f6d27c;white-space:nowrap}#sold .unit-store-price small{font-size:8px;color:#bbd4c0}
+#sold .unit-store-card--A .unit-store-art{background:radial-gradient(circle at 35% 25%,#71815c,#1b3228 73%);border-color:#c6d19a}#sold .unit-store-card--K .unit-store-art{background:radial-gradient(circle at 35% 25%,#a27a43,#3a281b 73%);border-color:#edca82}
+#sold .unit-store-card:disabled{opacity:.58;filter:saturate(.72)}
+#st #sb{position:relative;z-index:1;min-height:44px;border:1px solid #f1d18b;border-radius:11px;background:linear-gradient(135deg,#e6bd69,#a66c25);color:#20170d;box-shadow:0 4px 13px rgba(0,0,0,.3);font-weight:900}
+#st #sn{padding:6px 8px;border:1px solid rgba(208,177,119,.18);border-radius:9px;background:rgba(0,0,0,.13)}
+.unit-stock{display:block;margin-top:2px;padding:2px 5px;border:1px solid rgba(112,209,156,.26);border-radius:6px;background:rgba(41,112,73,.18);color:#9ddab4;font-size:8px;line-height:1.2;white-space:nowrap}
+@media(max-width:410px){#st.store-panel{width:min(96%,460px);max-height:min(94dvh,850px);padding:11px 9px 10px}.store-wordmark b{font-size:12px}.store-badge{font-size:9px;padding:4px 7px}#st.store-panel h1{font-size:23px}#st #sc.store-balance{padding:7px;margin:7px 0 10px}.store-balance-number b{font-size:23px}#packs button.coin-pack{min-height:72px;padding:6px 7px;gap:6px}#packs button.coin-pack .card-icon{width:52px;height:52px}#packs button.coin-pack .card-icon svg{width:49px;height:49px}#packs button.coin-pack>span:nth-child(2){font-size:11px}#packs button.coin-pack>b{min-width:57px;font-size:8px}#sold{gap:5px}#sold button.unit-store-card{min-height:158px;padding:8px 3px 7px;gap:5px}#sold .unit-store-art{width:54px;height:54px}#sold .unit-store-art svg{width:42px;height:42px}#sold .unit-store-name{font-size:10px}#sold .unit-store-name small{font-size:7px}#sold .unit-store-stats{gap:2px}#sold .unit-store-stats i{font-size:8px}#sold .unit-store-price{font-size:9px}#exchange button.exchange-card{min-height:76px}}
+@media(max-width:350px){#sold .unit-store-art{width:48px;height:48px}#sold .unit-store-art svg{width:37px;height:37px}#sold .unit-store-name{font-size:9px}#sold .unit-store-stats i{font-size:7px}#sold .unit-store-price{font-size:8px}}
